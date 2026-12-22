@@ -2,7 +2,7 @@ name: Stromář APK
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml', 'index.html', '*.woff2', 'druhy.json', 'dvojnici.json', 'tools/fotky.py']
+    paths: ['android/**', '.github/workflows/android.yml', 'index.html', '*.woff2', 'druhy.json', 'dvojnici.json', 'vyber.json', 'tools/fotky.py']
   workflow_dispatch:
 permissions:
   contents: write

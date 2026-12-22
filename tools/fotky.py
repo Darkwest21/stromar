@@ -37,29 +37,57 @@ def lead(lat):
     names = [x["pageimage"] for x in pages.values() if x.get("pageimage")]
     return query(titles="File:" + names[0]) if names else []
 
-def pick(lat, kind):
+CATS = {"list": ["{} (leaves)", "{} (leaf)", "{} leaves", "Leaves of {}", "{} (foliage)"],
+        "kura": ["{} (bark)", "{} bark", "Bark of {}", "{} (trunk)", "{} (trunks)"],
+        "hlas": ["{} (audio)", "Sounds of {}", "Audio files of {}", "{} sounds", "{} (sounds)"]}
+WORD = {"list": ["leaf", "leaves", "Blatt", "feuille"], "kura": ["bark", "Rinde", "trunk"], "hlas": [""]}
+SPATNE = re.compile(r"bud|bladknop|knop|gall|print|autumn|herbst|stack|\d+x|disease|fung|insect|larv|mildew|seedling|flower|fruit|bonsai|section|obj|cv\.|cultivar|'", re.I)
+VYBER = json.loads((ROOT / "vyber.json").read_text(encoding="utf-8"))
+
+def candidates(lat, kind):
+    if kind == "celek":
+        yield from lead(lat)
+        yield from query(generator="search", gsrsearch=f'intitle:"{lat}" filetype:bitmap', gsrnamespace=6, gsrlimit=20)
+        return
+    for c in CATS[kind]:
+        yield from query(generator="categorymembers", gcmtitle="Category:" + c.format(lat), gcmtype="file", gcmlimit=30)
+    typ = "audio" if kind == "hlas" else "bitmap"
+    for w in WORD[kind]:
+        yield from query(generator="search", gsrsearch=f'intitle:"{lat}" {w} filetype:{typ}', gsrnamespace=6, gsrlimit=20)
+
+def pick(id_, lat, kind):
     audio = kind == "hlas"
-    word = {"list": "leaf", "kura": "bark", "celek": "", "hlas": ""}[kind]
-    q = f'"{lat}" {word} filetype:{"audio" if audio else "bitmap"}'
-    pages = lead(lat) if kind == "celek" else []
-    for pg in pages + query(generator="search", gsrsearch=q, gsrnamespace=6, gsrlimit=20):
+    pin = VYBER.get(f"{id_}-{kind}")
+    dobre, nouzove, videno = [], [], set()
+    for pg in query(titles=pin) if pin else candidates(lat, kind):
+        t = pg["title"]
+        if t in videno:
+            continue
+        videno.add(t)
         i = (pg.get("imageinfo") or [{}])[0]
         m = i.get("extmetadata", {})
         lic = text(m.get("LicenseShortName", {}).get("value"))
-        if BAD.search(pg["title"]) or not FREE.match(lic):
-            continue
         url = i.get("url") if audio else i.get("thumburl")
-        if not url or (audio and i.get("size", 0) > 3_000_000):
-            continue
-        return url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": pg["title"]}
-    return None
+        proc = ("licence " + lic if not FREE.match(lic) else "bez url" if not url else
+                "typ " + i.get("mime", "") if audio != bool(re.search("audio|ogg", i.get("mime", ""))) else
+                f"velikost {i.get('size')}" if audio and i.get("size", 0) > 6_000_000 else
+                "název" if not pin and BAD.search(t) else "")
+        if proc:
+            print("   -", proc, "|", t); continue
+        hit = url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": t}
+        (nouzove if not pin and kind != "celek" and SPATNE.search(t) else dobre).append(hit)
+        if len(dobre) >= (1 if kind == "celek" else 8):
+            break
+    for h in dobre[:8]:
+        print("   +", h[1]["s"])
+    return (dobre + nouzove or [None])[0]
 
 druhy = json.loads((ROOT / "druhy.json").read_text(encoding="utf-8"))
 chybi = []
 for d in druhy:
     d["f"] = {}
     for kind in d["t"]:
-        got = pick(d["lat"], kind)
+        got = pick(d["id"], d["lat"], kind)
         data = got and get(got[0])
         if not data:
             chybi.append(f'{d["n"]}: {kind}'); continue
@@ -68,7 +96,7 @@ for d in druhy:
         name = f'fotky/{d["id"]}-{kind}.{ext}'
         (OUT / name).write_bytes(data)
         d["f"][kind] = {"u": name, **got[1]}
-        print(d["n"], kind, "<-", got[1]["s"])
+        print("==", d["id"], kind, "<-", got[1]["s"])
         time.sleep(1)
 dvoj = json.loads((ROOT / "dvojnici.json").read_text(encoding="utf-8"))
 (OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";", encoding="utf-8")
