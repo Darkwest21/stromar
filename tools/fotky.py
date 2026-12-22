@@ -20,8 +20,8 @@ def get(url):
             print("  znovu:", e); time.sleep(5 * (pokus + 1))
     return None
 
-def query(**p):
-    p.update(action="query", format="json", prop="imageinfo", iiprop="url|extmetadata|mime|size", iiurlwidth=800)
+def query(sirka=800, **p):
+    p.update(action="query", format="json", prop="imageinfo", iiprop="url|extmetadata|mime|size", iiurlwidth=sirka)
     raw = get(API + urllib.parse.urlencode(p))
     pages = json.loads(raw).get("query", {}).get("pages", {}) if raw else {}
     return sorted(pages.values(), key=lambda x: x.get("index", 0))
@@ -59,7 +59,7 @@ def pick(id_, lat, kind):
     audio = kind == "hlas"
     pin = VYBER.get(f"{id_}-{kind}")
     dobre, nouzove, videno = [], [], set()
-    for pg in query(titles=pin) if pin else candidates(lat, kind):
+    for pg in query(1280 if kind in ("list", "kura") else 800, titles=pin) if pin else candidates(lat, kind):
         t = pg["title"]
         if t in videno:
             continue

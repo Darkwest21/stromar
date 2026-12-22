@@ -22,7 +22,20 @@ with sync_playwright() as p:
             if g.locator("h1", has_text="Výsledek").count(): break
             g.click("[data-a=hint]")
             if m == "odkryj" and i == 0: g.screenshot(path=str(t / "game.png"))
-            good = g.evaluate("G.q[G.i].id"); g.click(f"[data-a=ans][data-v={good}]"); g.click("[data-a=next]")
+            if i == 1:
+                bad = g.evaluate("G.opt.find(o=>o!==G.q[G.i]).id"); g.click(f"[data-a=ans][data-v={bad}]")
+                assert g.locator(".cmp .one").count() == 1 and g.locator(".cmp .r").count() == 0
+                g.evaluate("scrollTo(0,0)"); g.screenshot(path=str(t / f"bad-{m}.png"))
+            if i == 2: assert g.locator(".cmp").count() == 0
+            good = g.evaluate("G.q[G.i].id"); g.click(f"[data-a=ans][data-v={good}]")
+            if i == 1:
+                assert g.locator(".cmp .r").count() == 1 and g.locator(".cmp .w").count() == 1
+                g.screenshot(path=str(t / f"done-{m}.png"), full_page=True)
+                g.locator(".cmp .r img").click(); assert g.locator("#zoom").is_visible()
+                for _ in range(2): g.mouse.click(200, 400)
+                assert g.evaluate("Zm.s") == 3
+                assert g.evaluate("pocBack()") and not g.locator("#zoom").is_visible()
+            g.click("[data-a=next]")
         g.click("[data-a=home]")
     g.click("[data-a=duo]")
     for i in range(8):
