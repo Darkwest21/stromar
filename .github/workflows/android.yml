@@ -2,7 +2,7 @@ name: Stromář APK
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml', 'index.html', '*.woff2', 'druhy.json', 'tools/fotky.py']
+    paths: ['android/**', '.github/workflows/android.yml', 'index.html', '*.woff2', 'druhy.json', 'dvojnici.json', 'tools/fotky.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,9 +28,9 @@ jobs:
           python3 tools/fotky.py android/app/src/main/assets/www
       - name: Podpisový klíč ze secrets
         env:
-          KLIC: ${{ secrets.KLIC }}
+          KLIC: ${{ secrets.STROMARKLIC }}
         run: |
-          if [ -z "$KLIC" ]; then echo "::error::Chybí secret KLIC (Settings → Secrets and variables → Actions)"; exit 1; fi
+          if [ -z "$KLIC" ]; then echo "::error::Chybí secret STROMARKLIC (Settings → Secrets and variables → Actions)"; exit 1; fi
           KLIC=$(printf '%s' "$KLIC" | tr -d '[:space:]')
           PASS="${KLIC%%:*}"
           echo "::add-mask::$PASS"

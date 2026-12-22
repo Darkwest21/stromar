@@ -29,11 +29,20 @@ def query(**p):
 def text(s):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", s or "")).split())[:80]
 
+def lead(lat):
+    """Hlavní obrázek článku na Wikipedii: vybrali ho lidé, takže bývá nejlepší."""
+    raw = get("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode(dict(
+        action="query", format="json", prop="pageimages", piprop="name", redirects=1, titles=lat)))
+    pages = json.loads(raw).get("query", {}).get("pages", {}) if raw else {}
+    names = [x["pageimage"] for x in pages.values() if x.get("pageimage")]
+    return query(titles="File:" + names[0]) if names else []
+
 def pick(lat, kind):
     audio = kind == "hlas"
     word = {"list": "leaf", "kura": "bark", "celek": "", "hlas": ""}[kind]
     q = f'"{lat}" {word} filetype:{"audio" if audio else "bitmap"}'
-    for pg in query(generator="search", gsrsearch=q, gsrnamespace=6, gsrlimit=20):
+    pages = lead(lat) if kind == "celek" else []
+    for pg in pages + query(generator="search", gsrsearch=q, gsrnamespace=6, gsrlimit=20):
         i = (pg.get("imageinfo") or [{}])[0]
         m = i.get("extmetadata", {})
         lic = text(m.get("LicenseShortName", {}).get("value"))
@@ -61,7 +70,8 @@ for d in druhy:
         d["f"][kind] = {"u": name, **got[1]}
         print(d["n"], kind, "<-", got[1]["s"])
         time.sleep(1)
-(OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";", encoding="utf-8")
+dvoj = json.loads((ROOT / "dvojnici.json").read_text(encoding="utf-8"))
+(OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";", encoding="utf-8")
 print("Chybí:", chybi or "nic")
 celkem = sum(len(d["t"]) for d in druhy)
 if len(chybi) > celkem // 5:
