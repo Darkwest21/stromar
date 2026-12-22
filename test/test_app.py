@@ -7,6 +7,17 @@ for f in ["index.html", "figtree.woff2", "figtree-ext.woff2"]: shutil.copy(R / f
 d = json.loads((R / "druhy.json").read_text(encoding="utf-8"))
 assert len({x["id"] for x in d}) == len(d)
 img = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='3'><rect width='4' height='3' fill='teal'/></svg>"
+# Pojistka: jedlost hub je tu napsaná podruhé. Kdo ji změní jen na jednom místě, tomu test neprojde.
+JED = {"Boletus edulis": "jedla", "Cantharellus cibarius": "jedla", "Macrolepiota procera": "jedla", "Agaricus campestris": "jedla",
+       "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna"}
+CESKY = {"Amanita phalloides": "Muchomůrka zelená", "Amanita muscaria": "Muchomůrka červená", "Boletus edulis": "Hřib smrkový", "Tylopilus felleus": "Hřib žlučník (hořčák)",
+         "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)"}
+houby = [x for x in d if x["sk"] == "houba"]
+assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x in houby} == CESKY
+vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
+for x in houby:
+    assert x["lat"] in vyb[x["id"] + "-celek"], x["n"]
+    assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img, "a": "test", "l": "CC0"} for k in x["t"]}
@@ -26,6 +37,10 @@ with sync_playwright() as p:
                 bad = g.evaluate("G.opt.find(o=>o!==G.q[G.i]).id"); g.click(f"[data-a=ans][data-v={bad}]")
                 assert g.locator(".cmp .one").count() == 1 and g.locator(".cmp .r").count() == 0
                 g.evaluate("scrollTo(0,0)"); g.screenshot(path=str(t / f"bad-{m}.png"))
+            if m == "odkryj" and i == 3:
+                assert g.evaluate("G.k!=='celek'||G.q[G.i].sk!=='strom'")
+                b0 = g.locator(".pic .tiles button.off").first.bounding_box(); g.mouse.click(b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2); assert g.locator("#zoom .tiles span").count() == g.evaluate("G.n**2") and g.locator("#zoom .tiles span.off").count() == g.evaluate("G.open.length")
+                g.evaluate("pocBack()")
             if i == 2: assert g.locator(".cmp").count() == 0
             good = g.evaluate("G.q[G.i].id"); g.click(f"[data-a=ans][data-v={good}]")
             if i == 1:
@@ -35,6 +50,10 @@ with sync_playwright() as p:
                 for _ in range(2): g.mouse.click(200, 400)
                 assert g.evaluate("Zm.s") == 3
                 assert g.evaluate("pocBack()") and not g.locator("#zoom").is_visible()
+            assert g.locator("text=Jak ho poznáš").count() == 1
+            if i == 4:
+                n = g.evaluate("S.body"); o = g.evaluate("G.opt.find(o=>o!==G.q[G.i]).id"); g.click(f"[data-a=ans][data-v={o}]")
+                assert g.locator("#cmp .w").count() == 1 and g.evaluate("S.body") == n
             g.click("[data-a=next]")
         g.click("[data-a=home]")
     g.click("[data-a=duo]")
@@ -43,7 +62,7 @@ with sync_playwright() as p:
         if i == 0: g.screenshot(path=str(t / "duo.png"))
         g.click("[data-a=duoNext]")
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
-    g.click("[data-go=enc]"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
+    g.click("[data-go=enc]"); assert g.locator(".jed").count() == 8; g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
     b.close()
 assert not err, err
 print("OK", t)

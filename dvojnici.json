@@ -4,10 +4,11 @@
 {"a": "buk", "b": "habr", "t": "list", "r": "Buk má okraj listu skoro hladký a zvlněný. Habr ho má dvojitě pilovitý a žilky výrazně vystouplé."},
 {"a": "javor", "b": "klen", "t": "list", "r": "Mléč má laloky zakončené tenkou špičkou a z řapíku mu teče mléko. Klen má laloky tupější, pilovité a bez mléka."},
 {"a": "bez", "b": "chebdi", "t": "celek", "r": "Bez černý je keř s dřevnatými větvemi a plody mu visí dolů. Chebdí je bylina se zeleným stonkem, plody stojí vzhůru a je jedovaté."},
-{"a": "hrib", "b": "horcak", "t": "celek", "r": "Hřib smrkový má na třeni světlou síťku a rourky bílé, pak žlutozelené. Hořčák má síťku tmavou a rourky mu růžoví."},
-{"a": "liskah", "b": "listicka", "t": "celek", "r": "Liška má místo lupenů tlusté lišty, které nejdou oddělit. Lištička má husté tenké lupeny, je oranžovější a měkčí."},
-{"a": "zampion", "b": "zelena", "t": "celek", "r": "Pečárka má lupeny růžové až hnědé a dole žádnou pochvu. Muchomůrka zelená má lupeny pořád bílé a dole váčkovitou pochvu. Pozor, pochva bývá schovaná v zemi."},
+{"a": "hrib", "b": "horcak", "t": "celek", "r": "Hřib smrkový má na třeni světlou síťku a rourky bílé, později žlutozelené. Hořčák má síťku tmavou a hrubou a rourky mu růžoví. Pozor, mladý hořčák má rourky ještě bílé."},
+{"a": "liskah", "b": "listicka", "t": "celek", "r": "Liška má místo lupenů tlusté lišty, které přecházejí do třeně. Lištička má husté tenké lupeny, je oranžovější a měkčí."},
+{"a": "zampion", "b": "zelena", "t": "celek", "r": "Pečárka má lupeny růžové, později hnědé, a dole žádnou pochvu. Muchomůrka zelená má lupeny pořád bílé a vyrůstá z pochvy. Pochva ale bývá schovaná v zemi nebo okousaná a klobouk může být i celý bílý."},
 {"a": "srnec", "b": "jelen", "t": "celek", "r": "Srnec je malý, má krátké parůžky a ocas skoro není vidět. Jelen je mnohem větší, má mohutné paroží a zřetelný ocas."},
 {"a": "kos", "b": "spacek", "t": "celek", "r": "Kos je jednolitě černý, má delší ocas a po zemi skáče. Špaček se leskne, je tečkovaný, má krátký ocas a po zemi chodí."},
-{"a": "konadra", "b": "modrinka", "t": "celek", "r": "Koňadra má černou hlavu a černý pruh přes břicho. Modřinka je menší a má modrou čepičku."}
+{"a": "konadra", "b": "modrinka", "t": "celek", "r": "Koňadra má černou hlavu a černý pruh přes břicho. Modřinka je menší a má modrou čepičku."},
+{"a": "bedla", "b": "zelena", "t": "celek", "r": "Bedla má šupinatý klobouk, posuvný prsten, hadovitě žíhaný třeň a dole jen hlízu. Muchomůrka zelená má prsten pevný a dole pochvu."}
 ]
