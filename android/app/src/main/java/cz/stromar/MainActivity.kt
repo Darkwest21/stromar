@@ -187,7 +187,8 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.textZoom = 100
-        web.addJavascriptInterface(Bridge(), "PocasarApp")
+        web.settings.mediaPlaybackRequiresUserGesture = false
+        web.addJavascriptInterface(Bridge(), "StromarApp")
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
