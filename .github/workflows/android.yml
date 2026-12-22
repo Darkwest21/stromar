@@ -26,6 +26,8 @@ jobs:
           mkdir -p android/app/src/main/assets/www
           cp index.html figtree.woff2 figtree-ext.woff2 FIGTREE-LICENSE.txt android/app/src/main/assets/www/
           python3 tools/fotky.py android/app/src/main/assets/www
+      - name: Kontrola kódu (ještě bez klíče)
+        run: KEYSTORE_FILE=/dev/null KEYSTORE_PASS=x gradle -p android compileReleaseKotlin
       - name: Podpisový klíč ze secrets
         env:
           KLIC: ${{ secrets.STROMARKLIC }}
