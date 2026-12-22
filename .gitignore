@@ -1,0 +1,10 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/
+node_modules/
+*.keystore
+__pycache__/
+fotky/
+fotky.js

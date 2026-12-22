@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stromář</title>
+<style>
+@font-face{font-family:Figtree;src:url(figtree-ext.woff2) format("woff2");font-weight:300 900;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+:root{--bg:#171c19;--sf:#222925;--ink:#dfe6dd;--mu:#98a69b;--ac:#8fc4a6;--on:#10231a;--ln:#33403a;--mk:#ebc063;--no:#e08a7a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+textarea{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 Figtree,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 20px 28px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
+h1,h2,p{margin:0}h1{font-size:26px;font-weight:600}h2{font-size:18px;font-weight:600;margin-top:6px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.bar{display:flex;align-items:center;gap:12px}.sq{width:44px;height:44px;border-radius:14px;background:var(--sf);display:grid;place-items:center;flex:none;font-size:22px;text-align:center}
+.card{border-radius:22px;background:var(--sf)}.box{padding:18px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 18px}.row b{display:block;font-size:17px;font-weight:600}.row .em{font-size:28px;width:34px;text-align:center}
+.mu{color:var(--mu)}.s{font-size:14px}
+.btn{min-height:52px;border-radius:16px;background:var(--ac);color:var(--on);font-weight:700;font-size:17px;padding:0 16px;width:100%;text-align:center}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--ln)}.btn:disabled{opacity:.5}
+.ans{min-height:52px;border-radius:16px;background:var(--sf);padding:0 18px;font-size:17px;font-weight:600;border:2px solid transparent}
+.ans.ok{border-color:var(--ac);background:#2c4438}.ans.no{border-color:var(--no);opacity:.7}
+.pic{position:relative;border-radius:22px;overflow:hidden;background:var(--sf);aspect-ratio:4/3}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tiles{position:absolute;inset:0;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr)}
+.tiles button{background:#35483d;border:1px solid var(--bg);transition:opacity .25s;text-align:center;color:var(--mu);font-size:20px}.tiles button.off{opacity:0;pointer-events:none}
+.play{height:100%;display:grid;place-items:center}.play button{width:120px;height:120px;border-radius:60px;background:var(--ac);color:var(--on);font-size:44px;text-align:center}
+.credit{font-size:11px;color:var(--mu);margin-top:-8px}
+.hint{color:var(--mk);font-weight:600}.warn{color:var(--no);font-weight:700}
+.gal{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:22px}
+.thumb{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--bg);flex:none}
+.ver{margin-top:auto;padding-top:12px;text-align:center;color:var(--mu);font-size:15px}
+audio{width:100%}
+textarea{width:100%;height:40vh;border-radius:16px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);padding:12px;font:13px/1.4 monospace}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="fotky.js"></script>
+<script>
+"use strict";
+const APP=window.StromarApp||null,GH="Darkwest21/stromar",D=window.DRUHY||[];
+const CHLOG=[["0.1","22. 12. 2026",["První demo: stromy, keře, houby a zvířata","Odkrývání obrázku, list, kůra a ptačí hlasy","Nápovědy a encyklopedie","Aktualizace přímo v appce"]]];
+const VER=CHLOG[0][0];
+const def={body:0,best:0,umim:{},upd:null,updAuto:1,updDl:0,updRL:0};
+let S={...def};try{S={...def,...JSON.parse(localStorage.getItem("stromar")||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem("stromar",JSON.stringify(S))}catch(e){}};
+const LG=[];const L=t=>{LG.push(new Date().toLocaleString("cs-CZ")+" "+t);if(LG.length>60)LG.shift()};
+window.onerror=(m,s,l)=>L("chyba: "+m+" ř. "+l);
+const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SK={strom:["Stromy","🌳"],ker:["Keře","🌿"],houba:["Houby","🍄"],zvire:["Zvířata","🦊"]};
+const MODE={odkryj:["Odkrývačka","🧩","celek","Čím méně políček, tím víc bodů"],list:["Podle listu","🍃","list","Stromy a keře"],kura:["Podle kůry","🪵","kura","Stromy"],hlas:["Podle hlasu","🐦","hlas","Ptáci"]};
+const LEVEL=[["Úplný začátečník",3],["Pokročilý",4],["Znalec",6]];
+const level=()=>S.body>=600?2:S.body>=200?1:0;
+let scr="home",hist=[],G=null,det=null;
+const go=s=>{hist.push(scr);scr=s;draw();scrollTo(0,0)};
+const back=()=>{if(scr==="home")return false;scr=hist.pop()||"home";draw();return true};
+window.pocBack=back;
+const pool=(m,sk)=>D.filter(d=>d.f&&d.f[MODE[m][2]]&&(!sk||d.sk===sk));
+function start(m,sk){const all=pool(m,sk);if(all.length<3)return;G={m,sk,q:mix(all).slice(0,8),i:0,score:0};next();go("game")}
+function next(){const d=G.q[G.i],n=LEVEL[level()][1],same=pool(G.m).filter(x=>x!==d&&x.sk===d.sk),other=pool(G.m).filter(x=>x!==d&&x.sk!==d.sk);
+  G.opt=mix([d,...[...mix(same),...mix(other)].slice(0,n-1)]);G.hint=0;G.done=false;G.bad=[];
+  G.open=G.m==="odkryj"?[Math.random()*16|0]:[]}
+const worth=()=>Math.max(2,(G.m==="odkryj"?21-G.open.length:15)-G.hint*3-G.bad.length*5);
+function answer(id){const d=G.q[G.i];if(G.done||G.bad.includes(id))return;
+  if(id===d.id){G.won=worth();G.done=true;G.score+=G.won;S.body+=G.won;if(!G.bad.length)S.umim[d.id]=1;save()}
+  else{G.bad.push(id);delete S.umim[d.id];save()}
+  if(APP)APP.tap();draw()}
+const credit=f=>`<p class="credit">Foto/zvuk: ${esc(f.a)} · ${esc(f.l)} · Wikimedia Commons</p>`;
+const head=t=>`<div class="bar"><button class="sq" data-a="back" aria-label="Zpět">‹</button><h1>${t}</h1></div>`;
+const row=(attr,em,t,s,off)=>`<button class="row" ${attr} ${off?"disabled style=opacity:.4":""}><span class="em">${em}</span><span><b>${t}</b><span class="s mu">${s}</span></span></button>`;
+const V={
+home(){const l=level(),known=Object.keys(S.umim).length;return `<div class="bar" style="justify-content:space-between"><h1>Stromář</h1><button class="sq" data-go="set" aria-label="Nastavení">⚙</button></div>
+  <section class="card box"><b>${LEVEL[l][0]}</b><p class="s mu">${S.body} bodů · znáš ${known} z ${D.length} druhů${l<2?` · další úroveň od ${l?600:200} bodů`:""}</p></section>
+  ${updNew()?updBox():""}
+  <h2>Hrát</h2><div class="card">${Object.entries(MODE).map(([k,m])=>row(`data-a="mode" data-v="${k}"`,m[1],m[0],m[3],pool(k).length<3)).join("")}</div>
+  <div class="card">${row('data-go="enc"',"📖","Encyklopedie",D.length+" druhů")}</div>`},
+pick(){return head("Odkrývačka")+`<div class="card">${row('data-a="start" data-v=""',"🎲","Všechno","Namíchané")}${Object.entries(SK).map(([k,v])=>row(`data-a="start" data-v="${k}"`,v[1],v[0],pool("odkryj",k).length+" druhů",pool("odkryj",k).length<3)).join("")}</div>`},
+game(){const d=G.q[G.i],f=d.f[MODE[G.m][2]];
+  const pic=G.m==="hlas"?`<div class="pic"><div class="play"><button data-a="snd" aria-label="Přehrát hlas">▶</button></div></div><audio id="au" src="${f.u}"></audio>`
+   :`<div class="pic"><img src="${f.u}" alt="">${G.m==="odkryj"&&!G.done?`<div class="tiles">${Array.from({length:16},(_,i)=>`<button data-a="tile" data-v="${i}" class="${G.open.includes(i)?"off":""}" aria-label="Odkrýt">?</button>`).join("")}</div>`:""}</div>`;
+  return head(`${G.i+1}/${G.q.length} · ${G.score} b.`)+pic+(G.done?credit(f):"")+
+  (G.hint?`<p class="hint">💡 ${d.h.slice(0,G.hint).map(esc).join("<br>💡 ")}</p>`:"")+
+  G.opt.map(o=>`<button class="ans ${G.done&&o===d?"ok":G.bad.includes(o.id)?"no":""}" data-a="ans" data-v="${o.id}">${o.n}</button>`).join("")+
+  (G.done?`<section class="card box"><b>Správně! +${G.won} b.</b><p>${esc(d.p)}</p>${d.v?`<p class="warn">⚠ ${esc(d.v)}</p>`:""}</section><button class="btn" data-a="next">${G.i+1<G.q.length?"Další":"Výsledek"}</button>`
+   :`<button class="btn gh" data-a="hint" ${G.hint>=d.h.length?"disabled":""}>Nápověda (−3 b.)</button><p class="s mu">${G.bad.length?"Tohle to není, zkus to znovu.":G.m==="odkryj"?"Klepni na políčko a odkryj další kousek. Teď můžeš získat "+worth()+" b.":"Teď můžeš získat "+worth()+" b."}</p>`)},
+res(){return head("Výsledek")+`<section class="card box"><h1>${G.score} bodů</h1><p class="mu">Nejlepší kolo: ${S.best} b.</p></section><button class="btn" data-a="again">Hrát znovu</button><button class="btn gh" data-a="home">Domů</button>`},
+enc(){return head("Encyklopedie")+Object.entries(SK).map(([k,v])=>`<h2>${v[1]} ${v[0]}</h2><div class="card">${D.filter(d=>d.sk===k).map(d=>`<button class="row" data-a="det" data-v="${d.id}">${d.f&&d.f.celek?`<img class="thumb" src="${d.f.celek.u}" alt="" loading="lazy">`:`<span class="em">${v[1]}</span>`}<span><b>${d.n}${S.umim[d.id]?" ✓":""}</b><span class="s mu"><i>${d.lat}</i></span></span></button>`).join("")}</div>`).join("")},
+det(){const d=D.find(x=>x.id===det),T={celek:"Celek",list:"List",kura:"Kůra",hlas:"Hlas"};return head(d.n)+`<p class="mu"><i>${d.lat}</i></p>${d.v?`<p class="warn">⚠ ${esc(d.v)}</p>`:""}<p>${esc(d.p)}</p><h2>Jak ho poznáš</h2><section class="card box">${d.h.map(h=>`<p>• ${esc(h)}</p>`).join("")}</section>`+
+  Object.entries(d.f||{}).map(([k,f])=>`<h2>${T[k]}</h2>${k==="hlas"?`<audio controls src="${f.u}"></audio>`:`<img class="gal" src="${f.u}" alt="${T[k]}">`}${credit(f)}`).join("")+
+  (d.sk==="houba"?`<p class="warn">Appka neslouží k rozhodování, jestli se houba dá jíst.</p>`:"")},
+set(){return head("Nastavení")+`<h2>Aktualizace</h2>${updNew()?updBox():`<section class="card box"><p class="s" role="status">${esc(updM||"Nové verze se stahují z GitHubu, bez účtu.")}</p><button class="btn gh" data-a="chk">Zkontrolovat</button></section>`}
+  <div class="card">${row('data-go="log"',"ℹ","Co je nového","Verze "+VER)}${row('data-go="rep"',"✉","Nahlásit problém","Text ke zkopírování")}</div><div class="ver">Verze ${VER}${cur()?" ("+cur()+")":""}</div>`},
+log(){return head("Co je nového")+CHLOG.map(c=>`<section class="card box"><b>${c[0]} · ${c[1]}</b>${c[2].map(x=>`<p>• ${x}</p>`).join("")}</section>`).join("")},
+rep(){return head("Nahlásit problém")+`<textarea id="rt" readonly>${esc(["Stromář "+VER+" ("+cur()+")",navigator.userAgent,...LG,APP?APP.nativeLog():""].join("\n"))}</textarea><button class="btn" data-a="copy">Zkopírovat</button>`}
+};
+/* ---------- aktualizace, stejně jako Receptář, Grafář a Počasář ---------- */
+const cur=()=>APP?APP.version():0,updNew=()=>!!(S.upd&&cur()&&S.upd.n>cur());
+let updRun=0,updM="",tagCb=null;
+window.pocTag=n=>{if(tagCb)tagCb(n)};
+const latestTag=()=>new Promise((ok,no)=>{const t=setTimeout(()=>{tagCb=null;no(new Error("GitHub neodpovídá"))},12000);tagCb=n=>{clearTimeout(t);tagCb=null;n?ok(n):no(new Error("GitHub neodpovídá"))};APP.latest()});
+async function getj(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function checkUpdate(){
+  if(Date.now()>=S.updRL)try{const d=await getj(`https://api.github.com/repos/${GH}/releases/latest`);const a=(d.assets||[]).find(x=>/\.apk$/i.test(x.name||""));
+    S.upd={t:Date.now(),n:+((String(d.tag_name||"").match(/(\d+)\s*$/)||[])[1]||0),url:a?a.browser_download_url:`https://github.com/${GH}/releases/latest`};save();return}
+  catch(e){L("aktualizace API: "+e.message);if(/\b(403|429)\b/.test(e.message)){S.updRL=Date.now()+2700000;save()}if(!APP)throw e}
+  if(!APP)throw new Error("pauza");const n=await latestTag();S.upd={t:Date.now(),n,url:`https://github.com/${GH}/releases/download/apk-${n}/stromar.apk`};save()}
+async function chk(){updM="Hledám…";draw();try{await checkUpdate();updM=updNew()?"":"✓ Máš nejnovější verzi."}catch(e){L("aktualizace: "+e.message);updM="Nepodařilo se spojit s GitHubem. Zkus to později."}draw()}
+const updLbl=()=>updRun?"Stahuji… "+(updM.match(/\d+ %/)||[""])[0]:S.upd&&S.updDl===S.upd.n?"Nainstalovat":"Stáhnout a aktualizovat";
+function doUpdate(){if(!S.upd||updRun||!APP)return;updRun=1;updM="Stahuji novou verzi…";draw();APP.installUpdate(S.upd.url);clearTimeout(doUpdate.t);doUpdate.t=setTimeout(()=>{updRun=0;updUi()},S.updDl===S.upd.n?3000:300000)}
+const updUi=()=>{const e=$("#updM"),b=$("#updB");if(e)e.textContent=updM;if(b){b.textContent=updLbl();b.disabled=!!updRun}};
+window.pocUpd=t=>{updM=t;if(/^Staženo/.test(t)&&S.upd){S.updDl=S.upd.n;save();updRun=0}else if(/nepovedl|zrušeno|prohlížeč/i.test(t)){S.updDl=0;save();updRun=0}updUi()};
+const updBox=()=>`<section class="card box"><b>Je k dispozici nová verze ${S.upd.n}</b><p class="s mu">Stáhni, otevři soubor a dej Aktualizovat. Body zůstanou.</p><button class="btn" id="updB" data-a="upd" ${updRun?"disabled":""}>${updLbl()}</button><p class="s" id="updM" role="status">${esc(updM)}</p></section>`;
+function draw(){$("#app").innerHTML=V[scr]()}
+const A={back,mode:m=>m==="odkryj"?go("pick"):start(m,""),start:sk=>start("odkryj",sk),ans:answer,
+  tile:i=>{if(!G.open.includes(+i)){G.open.push(+i);draw()}},hint:()=>{G.hint++;draw()},snd:()=>{const a=$("#au");a.currentTime=0;a.play().catch(e=>L("zvuk: "+e.message))},
+  next:()=>{if(++G.i<G.q.length){next();draw();scrollTo(0,0)}else{S.best=Math.max(S.best,G.score);save();scr="res";draw()}},
+  again:()=>{const{m,sk}=G;scr=hist.pop()||"home";start(m,sk)},home:()=>{hist=[];scr="home";draw()},det:id=>{det=id;go("det")},upd:doUpdate,chk,
+  copy:()=>{const t=$("#rt").value;APP?APP.copy(t):navigator.clipboard.writeText(t)}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-go]");if(!b||b.disabled)return;if(b.dataset.go)go(b.dataset.go);else A[b.dataset.a](b.dataset.v)});
+draw();
+if(APP&&S.updAuto&&(!S.upd||Date.now()-S.upd.t>20*3600000))checkUpdate().then(()=>{if(updNew()&&scr==="home")draw()}).catch(e=>L("aktualizace: "+e.message));
+</script>
+</body>
+</html>
