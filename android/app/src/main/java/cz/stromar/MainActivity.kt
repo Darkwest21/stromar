@@ -29,8 +29,19 @@ class MainActivity : Activity() {
     @Volatile private var lastInstall = 0L
 
     inner class Bridge {
+        /* aktualizace uvnitř appky (viz WebUpdate.kt) */
         @JavascriptInterface
-        fun version(): Int = myVersion().toInt()
+        fun webUpdate(n: Int) {
+            WebUpdate.update(this@MainActivity, n, { t -> jsMsg(t) },
+                { runOnUiThread { web.evaluateJavascript("window.pocApk&&pocApk()", null) } },
+                { runOnUiThread { web.clearCache(true); loadWeb() } })
+        }
+
+        @JavascriptInterface
+        fun webOk() = WebUpdate.ok(this@MainActivity)
+
+        @JavascriptInterface
+        fun version(): Int = WebUpdate.version(this@MainActivity)
 
         /* záložní kontrola verze bez GitHub API (to má limit dotazů): číslo je v přesměrování */
         @JavascriptInterface
@@ -180,9 +191,20 @@ class MainActivity : Activity() {
         } catch (e: Exception) { Log.add(this, "aktualizace: nelze otevřít Stažené: " + e.message) }
     }
 
+    /* stažený obsah, který do 20 s neohlásí, že běží, se zahodí a načte se ten z APK */
+    private fun loadWeb() {
+        WebUpdate.loading()
+        web.loadUrl(START_URL)
+        web.removeCallbacks(watchdog)
+        web.postDelayed(watchdog, 20_000)
+    }
+
+    private val watchdog = Runnable { if (WebUpdate.broken(this)) { web.clearCache(true); web.loadUrl(START_URL) } }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         UpdateFile.cleanup(this)
+        WebUpdate.start(this)
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -190,7 +212,7 @@ class MainActivity : Activity() {
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.addJavascriptInterface(Bridge(), "StromarApp")
         val loader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/", WebUpdate.handler(applicationContext))
             .build()
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
@@ -219,7 +241,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { doBack() }
         }
-        web.loadUrl(START_URL)
+        loadWeb()
     }
 
     /* odchod z appky zastaví zvuk, po návratu se dá pustit dál */
