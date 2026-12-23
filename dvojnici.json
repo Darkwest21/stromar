@@ -17,5 +17,11 @@
 {"a": "dub", "b": "dubz", "t": "list", "r": "Dub letní má list skoro bez řapíku a žaludy na dlouhé stopce. Dub zimní má zřetelný řapík a žaludy sedí na větvičce."},
 {"a": "jasan", "b": "jerab", "t": "list", "r": "Jasan má listy naproti sobě a černé pupeny. Jeřáb má listy střídavě, menší lístky a na podzim červené jeřabiny."},
 {"a": "pampeliska", "b": "podbel", "t": "celek", "r": "Pampeliška má holý dutý stonek a při zemi zubaté listy. Podběl má stonek šupinatý a kvete brzy na jaře ještě bez listů."},
-{"a": "hrib", "b": "satan", "t": "celek", "r": "Hřib smrkový má hnědý klobouk, bílé až žlutozelené póry a bílou dužninu, která nemodrá. Satan má bělavý klobouk, červené póry a červený třeň a je jedovatý."}
+{"a": "hrib", "b": "satan", "t": "celek", "r": "Hřib smrkový má hnědý klobouk, bílé až žlutozelené póry a bílou dužninu, která nemodrá. Satan má bělavý klobouk, červené póry a červený třeň a je jedovatý."},
+{"a": "jitrocel", "b": "jitrocelv", "t": "celek", "r": "Kopinatý má listy dlouhé a úzké a krátký klásek na dlouhém stvolu. Větší má listy široké a oválné a klas dlouhý."},
+{"a": "jetelp", "b": "jetell", "t": "celek", "r": "Plazivý má bílé hlávky na holé stopce a drží se při zemi. Luční má hlávky růžové až červené a těsně pod nimi listy."},
+{"a": "sedmikraska", "b": "kopretina", "t": "celek", "r": "Sedmikráska je malá a stonek má bez listů. Kopretina má květ mnohem větší a na vysokém stonku listy."},
+{"a": "hermanek", "b": "kopretina", "t": "celek", "r": "Heřmánek má drobné květy, listy jako nitky a voní. Kopretina má květ velký a listy široké, zubaté."},
+{"a": "kopriva", "b": "hluchavka", "t": "celek", "r": "Kopřiva pálí a kvete zelenavými provázky. Hluchavka nepálí, má hranatý stonek a velké bílé květy."},
+{"a": "blatouch", "b": "orsej", "t": "celek", "r": "Blatouch má pět širokých okvětních lístků a roste v mokru. Orsej je menší a má lístků víc a užších. Oba jsou jedovaté."}
 ]

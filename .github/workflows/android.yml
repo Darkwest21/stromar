@@ -12,6 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -24,7 +25,7 @@ jobs:
       - name: Pojistka u hub a test appky
         run: |
           pip install --quiet --break-system-packages playwright
-          python3 -m playwright install --with-deps chromium
+          timeout 240 python3 -m playwright install --with-deps chromium || timeout 240 python3 -m playwright install chromium
           python3 test/test_app.py
       - name: Web do APK
         run: |

@@ -36,9 +36,10 @@ with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 851}); err = []
     g.on("pageerror", lambda e: err.append(str(e)))
     g.goto((t / "index.html").as_uri()); g.screenshot(path=str(t / "home.png"))
+    for sk in ["strom", "ker", "bylina", "houba", "zvire"]:  # každá skupina se spustí přímo z úvodu a ptá se jen na své druhy
+        g.click(f"[data-a=start][data-v={sk}]"); assert g.evaluate("G.q.length===8&&G.q.every(x=>x.sk===G.sk)"), sk; g.click("[data-a=back]")
     for m in ["odkryj", "list", "kura", "hlas"]:
-        g.click(f"[data-v={m}]")
-        if m == "odkryj": g.click('[data-a=start][data-v=""]')
+        g.click('[data-a=start][data-v=""]' if m == "odkryj" else f"[data-v={m}]")
         if m == "hlas":
             hraje = lambda: g.evaluate("!AU.paused")
             g.click(".play [data-a=snd]"); g.wait_for_function("AU.currentTime>.2"); assert hraje() and g.locator(".play button").inner_text() == "⏸"
@@ -85,11 +86,12 @@ with sync_playwright() as p:
         if i == 0: g.screenshot(path=str(t / "duo.png"))
         g.click("[data-a=duoNext]")
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
-    g.click("[data-go=enc]"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
+    g.click("[data-go=enc]"); g.click("[data-a=kam][data-v=bylina]"); g.wait_for_function("Math.abs(document.querySelector('#sk-bylina').getBoundingClientRect().top)<60"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
     # Aktualizace patří úplně dolů: na úvodní obrazovce i v nastavení, s novou verzí i bez ní.
     for n in (5, 99):
         q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e)))
+        q.route("https://**", lambda r: r.abort())  # test nesmí záviset na skutečném GitHubu
         q.add_init_script("window.StromarApp={version:()=>9,nativeLog:()=>''}"); q.goto((t / "index.html").as_uri())
         q.evaluate(f"S.updAuto=0;S.upd={{n:{n},url:'x',t:Date.now()}};draw()"); q.wait_for_timeout(100)
         dole = "e=>{const b=e.getBoundingClientRect().bottom;return [...document.querySelectorAll('.card,.ver,h2')].every(x=>x.getBoundingClientRect().bottom<=b+1)}"
