@@ -126,8 +126,6 @@ for d in druhy:
 dvoj = json.loads((ROOT / "dvojnici.json").read_text(encoding="utf-8"))
 (OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";", encoding="utf-8")
 print("Chybí:", chybi or "nic")
-celkem = sum(len(d["t"]) for d in druhy)
-if any(d["sk"] == "houba" and not d["f"] for d in druhy):
-    sys.exit("Chybí fotka houby, APK nesestavuji.")
-if len(chybi) > celkem // 5:
-    sys.exit(f"Chybí moc souborů ({len(chybi)}/{celkem}), APK nesestavuji.")
+# Všechny soubory jsou vybrané ručně, takže chybějící znamená chybu a appka se nevydá.
+if chybi:
+    sys.exit("Chybí fotka nebo hlas, APK nesestavuji.")
