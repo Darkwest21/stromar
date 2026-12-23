@@ -11,7 +11,7 @@ img = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' heig
 JED = {"Boletus edulis": "jedla", "Cantharellus cibarius": "jedla", "Macrolepiota procera": "jedla", "Agaricus campestris": "jedla",
        "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna",
        "Suillus luteus": "jedla", "Leccinum scabrum": "jedla", "Amanita rubescens": "jedla", "Lycoperdon perlatum": "jedla", "Amanita pantherina": "jedovata", "Rubroboletus satanas": "jedovata",
-       "Imleria badia": "jedla", "Paxillus involutus": "jedovata", "Entoloma sinuatum": "smrtelna", "Armillaria ostoyae": "jedla", "Gyromitra esculenta": "jedovata", "Morchella esculenta": "jedla",
+       "Imleria badia": "jedla", "Paxillus involutus": "jedovata", "Entoloma sinuatum": "jedovata", "Armillaria ostoyae": "jedla", "Gyromitra esculenta": "jedovata", "Morchella esculenta": "jedla",
        "Phallus impudicus": "nejedla", "Sparassis crispa": "jedla", "Coprinus comatus": "jedla", "Fomes fomentarius": "nejedla", "Cortinarius orellanus": "smrtelna"}
 CESKY = {"Amanita phalloides": "Muchomůrka zelená", "Amanita muscaria": "Muchomůrka červená", "Boletus edulis": "Hřib smrkový", "Tylopilus felleus": "Hřib žlučník (hořčák)",
          "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)",
@@ -24,6 +24,9 @@ assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x
 vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
 for x in houby:
     assert x["lat"] in vyb[x["id"] + "-celek"], x["n"]
+    assert x["zd"] and "atlas České mykologické společnosti" in x["zd"], "houba bez ověřeného zdroje: " + x["n"]
+    assert not (any("397/2021" in s for s in x["zd"]) and x["jed"][0] != "jedla"), x["n"]
+    assert not (any("475/2002" in s for s in x["zd"]) and x["jed"][0] == "jedla"), x["n"]
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
 # Každý druh: známá skupina, tři nápovědy, znak ke každé fotce i hlasu a ručně vybraný soubor. Zvířata mají vysvětlené jméno.
@@ -93,6 +96,36 @@ with sync_playwright() as p:
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
     g.click("[data-go=enc]"); g.click("[data-a=kam][data-v=bylina]"); g.wait_for_function("Math.abs(document.querySelector('#sk-bylina').getBoundingClientRect().top)<60"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
+    # Opakování chyb: spletený druh přijde zítra, pak po 3, 7 a 16 dnech a zmizí. Čas se posouvá jen v datech.
+    o = b.new_page(viewport={"width": 393, "height": 851}); o.on("pageerror", lambda e: err.append(str(e))); o.goto((t / "index.html").as_uri())
+    radek = o.locator("[data-a=opak]"); posun = "n=>{for(const x of Object.values(S.opak))x.d-=n*864e5;hist=[];scr='home';draw()}"
+    assert radek.is_disabled()
+    def kolo(dobre, m="kos"):  # odpoví na otázku; vrátí hlášku na kartě
+        spravne = o.evaluate("G.q[G.i].id")
+        if not dobre: o.click(f"[data-a=ans][data-v={o.evaluate('G.opt.find(x=>x!==G.q[G.i]).id')}]")
+        o.click(f"[data-a=ans][data-v={spravne}]"); return o.locator(".hint").last.inner_text()
+    for m, k in (("kura", "kura"), ("hlas", "hlas"), ("list", "list"), ("odkryj", None)):
+        o.evaluate("S.opak={};save();hist=[];scr='home';draw()"); o.evaluate(f"start('{m}','')")
+        x, kk = o.evaluate("[G.q[G.i].id,G.k]"); assert (k is None or kk == k) and "Zítra" in kolo(False)
+        assert o.evaluate("[Object.keys(S.opak),S.opak[Object.keys(S.opak)[0]].k,dnes().length]") == [[x], kk, 0]
+        o.reload(); assert radek.is_disabled() and o.evaluate("ceka()") == [x], "opakování musí přežít zavření appky"
+        for i, dalsi in enumerate(["za 3 dny", "za 7 dnů", "za 16 dnů", "hotový"]):
+            o.evaluate(posun, [1, 3, 7, 16][i]); assert radek.is_enabled(); radek.click()
+            assert o.evaluate("[G.q.length,G.q[0].id,G.k]") == [1, x, kk] and o.evaluate("G.opt.length>=3"), (m, i)
+            if m == "odkryj" and i == 0: o.screenshot(path=str(t / "opak.png"))
+            assert dalsi in kolo(True), (m, i, dalsi); o.click("[data-a=next]"); assert o.locator("[data-a=again]").count() == 0; o.click("[data-a=home]")
+        assert o.evaluate("ceka()") == [] and radek.is_disabled()
+    # chyba při opakování vrátí druh na začátek, nápověda krok neposune, do běžné hry se zítřejší druh nepřimíchá přednostně jako dnešní
+    o.evaluate("S.opak={buk:{d:den(0),s:2,k:'kura'}};save();opak()"); o.click("[data-a=hint]"); assert "za 7 dnů" in kolo(True) and o.evaluate("S.opak.buk.s") == 2
+    o.evaluate("S.opak.buk.d=den(0);hist=[];scr='home';opak()"); kolo(False); assert o.evaluate("[S.opak.buk.s,S.opak.buk.d===den(1)]") == [0, True]
+    for _ in range(20):
+        o.evaluate("S.opak={buk:{d:den(0),s:0,k:'kura'},kos:{d:den(0),s:0,k:'hlas'},smrk:{d:den(1),s:0,k:'kura'}};start('kura','')")
+        assert o.evaluate("G.q.length===8&&new Set(G.q).size===8&&G.q.some(d=>d.id==='buk')&&!G.q.some(d=>d.id==='kos')")
+    assert o.evaluate("X.every(x=>x.t!=='celek'||by(x.a).sk!=='strom')")
+    o.evaluate("S.opak={neni:{d:0,s:0,k:'kura'},kos:{d:0,s:0,k:'kura'}};hist=[];scr='home';draw()"); assert radek.is_disabled()  # zrušený druh nebo fotka nevadí
+    o.evaluate("S.opak=Object.fromEntries(D.slice(0,12).map(d=>[d.id,{d:0,s:0,k:d.t[0]}]));hist=[];scr='home';draw()"); o.screenshot(path=str(t / "opak-domu.png")); radek.click()
+    for i in range(8): kolo(True); o.click("[data-a=next]")
+    assert o.evaluate("dnes().length") == 4; o.click("[data-a=again]"); assert o.evaluate("G.q.length") == 4; o.evaluate("S.opak={};save()"); o.close()
     # Aktualizace patří úplně dolů: na úvodní obrazovce i v nastavení, s novou verzí i bez ní.
     for n in (5, 99):
         q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e)))
