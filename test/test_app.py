@@ -28,6 +28,11 @@ for x in houby:
     assert not (any("397/2021" in s for s in x["zd"]) and x["jed"][0] != "jedla"), x["n"]
     assert not (any("475/2002" in s for s in x["zd"]) and x["jed"][0] == "jedla"), x["n"]
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
+# Jedovaté rostliny mají ověřený zdroj. NEOVER je dluh: komu se zdroj doplní, ten odsud musí zmizet.
+NEOVER = {"resetlak", "orsej", "vratic", "dristal"}
+ros = [x for x in d if x["sk"] in ("strom", "ker", "bylina") and x["id"] not in ("medvedi", "brslice")]
+assert {x["id"] for x in ros if "jedovat" in x.get("v", "").lower() and not x.get("zd")} == NEOVER
+assert all(x.get("v") for x in d if x.get("zd") and x["sk"] != "houba")
 ids = {x["id"]: x for x in d}
 # Každý druh: známá skupina, tři nápovědy, znak ke každé fotce i hlasu a ručně vybraný soubor. Zvířata mají vysvětlené jméno.
 SK = ["strom", "ker", "bylina", "houba", "zvire", "ptak", "hmyz"]
