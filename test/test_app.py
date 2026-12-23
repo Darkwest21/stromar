@@ -10,11 +10,15 @@ img = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' heig
 # Pojistka: jedlost hub je tu napsaná podruhé. Kdo ji změní jen na jednom místě, tomu test neprojde.
 JED = {"Boletus edulis": "jedla", "Cantharellus cibarius": "jedla", "Macrolepiota procera": "jedla", "Agaricus campestris": "jedla",
        "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna",
-       "Suillus luteus": "jedla", "Leccinum scabrum": "jedla", "Amanita rubescens": "jedla", "Lycoperdon perlatum": "jedla", "Amanita pantherina": "jedovata", "Rubroboletus satanas": "jedovata"}
+       "Suillus luteus": "jedla", "Leccinum scabrum": "jedla", "Amanita rubescens": "jedla", "Lycoperdon perlatum": "jedla", "Amanita pantherina": "jedovata", "Rubroboletus satanas": "jedovata",
+       "Imleria badia": "jedla", "Paxillus involutus": "jedovata", "Entoloma sinuatum": "smrtelna", "Armillaria ostoyae": "jedla", "Gyromitra esculenta": "jedovata", "Morchella esculenta": "jedla",
+       "Phallus impudicus": "nejedla", "Sparassis crispa": "jedla", "Coprinus comatus": "jedla", "Fomes fomentarius": "nejedla", "Cortinarius orellanus": "smrtelna"}
 CESKY = {"Amanita phalloides": "Muchomůrka zelená", "Amanita muscaria": "Muchomůrka červená", "Boletus edulis": "Hřib smrkový", "Tylopilus felleus": "Hřib žlučník (hořčák)",
          "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)",
          "Suillus luteus": "Klouzek obecný", "Leccinum scabrum": "Kozák březový", "Amanita rubescens": "Muchomůrka růžovka", "Lycoperdon perlatum": "Pýchavka obecná",
-         "Amanita pantherina": "Muchomůrka tygrovaná", "Rubroboletus satanas": "Hřib satan"}
+         "Amanita pantherina": "Muchomůrka tygrovaná", "Rubroboletus satanas": "Hřib satan",
+         "Imleria badia": "Hřib hnědý", "Paxillus involutus": "Čechratka podvinutá", "Entoloma sinuatum": "Závojenka olovová", "Armillaria ostoyae": "Václavka smrková", "Gyromitra esculenta": "Ucháč obecný", "Morchella esculenta": "Smrž obecný",
+         "Phallus impudicus": "Hadovka smrdutá", "Sparassis crispa": "Kotrč kadeřavý", "Coprinus comatus": "Hnojník obecný", "Fomes fomentarius": "Troudnatec kopytovitý", "Cortinarius orellanus": "Pavučinec plyšový"}
 houby = [x for x in d if x["sk"] == "houba"]
 assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x in houby} == CESKY
 vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
@@ -23,11 +27,12 @@ for x in houby:
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
 # Každý druh: známá skupina, tři nápovědy, znak ke každé fotce i hlasu a ručně vybraný soubor. Zvířata mají vysvětlené jméno.
+SK = ["strom", "ker", "bylina", "houba", "zvire", "ptak", "hmyz"]
 for x in d:
-    assert x["sk"] in ("strom", "ker", "bylina", "houba", "zvire") and len(x["h"]) == 3 and set(x["t"]) == set(x["z"]) and "celek" in x["t"], x["n"]
-    assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] != "zvire" or x.get("j")), x["n"]
+    assert x["sk"] in SK and len(x["h"]) == 3 and set(x["t"]) == set(x["z"]) and "celek" in x["t"], x["n"]
+    assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] not in ("zvire", "ptak", "hmyz") or x.get("j")) and (x["sk"] == "ptak") == ("hlas" in x["t"]), x["n"]
     assert not any(x["n"].lower().split()[0] in re.findall(r"\w+", n.lower()) for n in x["h"]), (x["n"], x["h"])
-for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
+for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] != "hlas" and x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
 import wave
@@ -36,7 +41,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 851}); err = []
     g.on("pageerror", lambda e: err.append(str(e)))
     g.goto((t / "index.html").as_uri()); g.screenshot(path=str(t / "home.png"))
-    for sk in ["strom", "ker", "bylina", "houba", "zvire"]:  # každá skupina se spustí přímo z úvodu a ptá se jen na své druhy
+    for sk in SK:  # každá skupina se spustí přímo z úvodu a ptá se jen na své druhy
         g.click(f"[data-a=start][data-v={sk}]"); assert g.evaluate("G.q.length===8&&G.q.every(x=>x.sk===G.sk)"), sk; g.click("[data-a=back]")
     for m in ["odkryj", "list", "kura", "hlas"]:
         g.click('[data-a=start][data-v=""]' if m == "odkryj" else f"[data-v={m}]")

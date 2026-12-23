@@ -84,7 +84,7 @@ def pick(id_, lat, kind):
     return (dobre + nouzove or [None])[0]
 
 def fotka(data):
-    """WebP s delší stranou nejvýš 1280 px: okem stejné jako původní, ale o víc než polovinu menší. Vrací data a poměr stran."""
+    """AVIF s delší stranou nejvýš 1280 px: okem stejný jako WebP, ale zhruba o třetinu menší. Vrací data a poměr stran."""
     im = Image.open(io.BytesIO(data))
     if im.info.get("icc_profile") and im.mode == "RGB":
         im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(im.info["icc_profile"])), ImageCms.createProfile("sRGB"))
@@ -94,7 +94,7 @@ def fotka(data):
     im = pod.convert("RGB")
     im.thumbnail((1280, 1280), Image.LANCZOS)
     o = io.BytesIO()
-    im.save(o, "WEBP", quality=70, method=6)
+    im.save(o, "AVIF", quality=50, speed=6)
     return o.getvalue(), round(im.width / im.height, 3)
 
 def hlas(data, sekund=25):
@@ -134,7 +134,7 @@ for d in druhy:
                 got[1]["l"] += ", zkráceno"
         else:
             data, got[1]["r"] = fotka(data)
-        name = f'fotky/{d["id"]}-{kind}.{"ogg" if kind == "hlas" else "webp"}'
+        name = f'fotky/{d["id"]}-{kind}.{"ogg" if kind == "hlas" else "avif"}'
         (OUT / name).write_bytes(data)
         d["f"][kind] = {"u": name, **got[1]}
         print("==", d["id"], kind, "<-", got[1]["s"])
