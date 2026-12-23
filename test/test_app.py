@@ -87,6 +87,16 @@ with sync_playwright() as p:
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
     g.click("[data-go=enc]"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
+    # Aktualizace patří úplně dolů: na úvodní obrazovce i v nastavení, s novou verzí i bez ní.
+    for n in (5, 99):
+        q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e)))
+        q.add_init_script("window.StromarApp={version:()=>9,nativeLog:()=>''}"); q.goto((t / "index.html").as_uri())
+        q.evaluate(f"S.updAuto=0;S.upd={{n:{n},url:'x',t:Date.now()}};draw()"); q.wait_for_timeout(100)
+        dole = "e=>{const b=e.getBoundingClientRect().bottom;return [...document.querySelectorAll('.card,.ver,h2')].every(x=>x.getBoundingClientRect().bottom<=b+1)}"
+        assert q.locator("[data-a=upd]").count() == (n > 9)
+        if n > 9: assert q.locator(".card:has([data-a=upd])").evaluate(dole)
+        q.screenshot(path=str(t / f"dole-{n}.png")); q.click("[data-go=set]"); assert q.locator(".card:has([data-a=upd]),.card:has([data-a=chk])").evaluate(dole)
+        q.screenshot(path=str(t / f"dole-set-{n}.png")); q.close()
     b.close()
 assert not err, err
 print("OK", t)
