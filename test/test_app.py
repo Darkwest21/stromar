@@ -9,9 +9,12 @@ assert len({x["id"] for x in d}) == len(d)
 img = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='3'><rect width='4' height='3' fill='teal'/></svg>"
 # Pojistka: jedlost hub je tu napsaná podruhé. Kdo ji změní jen na jednom místě, tomu test neprojde.
 JED = {"Boletus edulis": "jedla", "Cantharellus cibarius": "jedla", "Macrolepiota procera": "jedla", "Agaricus campestris": "jedla",
-       "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna"}
+       "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna",
+       "Suillus luteus": "jedla", "Leccinum scabrum": "jedla", "Amanita rubescens": "jedla", "Lycoperdon perlatum": "jedla", "Amanita pantherina": "jedovata", "Rubroboletus satanas": "jedovata"}
 CESKY = {"Amanita phalloides": "Muchomůrka zelená", "Amanita muscaria": "Muchomůrka červená", "Boletus edulis": "Hřib smrkový", "Tylopilus felleus": "Hřib žlučník (hořčák)",
-         "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)"}
+         "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)",
+         "Suillus luteus": "Klouzek obecný", "Leccinum scabrum": "Kozák březový", "Amanita rubescens": "Muchomůrka růžovka", "Lycoperdon perlatum": "Pýchavka obecná",
+         "Amanita pantherina": "Muchomůrka tygrovaná", "Rubroboletus satanas": "Hřib satan"}
 houby = [x for x in d if x["sk"] == "houba"]
 assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x in houby} == CESKY
 vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
@@ -19,6 +22,11 @@ for x in houby:
     assert x["lat"] in vyb[x["id"] + "-celek"], x["n"]
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
+# Každý druh: známá skupina, tři nápovědy, znak ke každé fotce i hlasu a ručně vybraný soubor. Zvířata mají vysvětlené jméno.
+for x in d:
+    assert x["sk"] in ("strom", "ker", "bylina", "houba", "zvire") and len(x["h"]) == 3 and set(x["t"]) == set(x["z"]) and "celek" in x["t"], x["n"]
+    assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] != "zvire" or x.get("j")), x["n"]
+    assert not any(w in n.lower() for n in x["h"] for w in [x["n"].lower().split()[0]]), (x["n"], x["h"])
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
@@ -77,7 +85,7 @@ with sync_playwright() as p:
         if i == 0: g.screenshot(path=str(t / "duo.png"))
         g.click("[data-a=duoNext]")
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
-    g.click("[data-go=enc]"); assert g.locator(".jed").count() == 8; g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
+    g.click("[data-go=enc]"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
     b.close()
 assert not err, err

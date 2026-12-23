@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html figtree.woff2 figtree-ext.woff2 FIGTREE-LICENSE.txt android/app/src/main/assets/www/
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           python3 tools/fotky.py android/app/src/main/assets/www
       - name: Kontrola kódu (ještě bez klíče)
         run: KEYSTORE_FILE=/dev/null KEYSTORE_PASS=x gradle -p android compileReleaseKotlin

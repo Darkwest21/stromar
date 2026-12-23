@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stáhne k druhům z druhy.json fotky a hlasy z Wikimedia Commons (jen volné licence)
 a zapíše fotky.js (data + autoři). Běží při sestavení APK na GitHubu."""
-import html, json, pathlib, re, sys, time, urllib.parse, urllib.request
+import array, html, json, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1])
@@ -82,6 +82,22 @@ def pick(id_, lat, kind):
         print("   +", h[1]["s"])
     return (dobre + nouzove or [None])[0]
 
+def zkrat(data, sekund=25):
+    """Z dlouhé nahrávky nech nejhlasitějších 25 vteřin, ať APK není zbytečně velké. Bez ffmpeg zůstane původní."""
+    if not shutil.which("ffmpeg"):
+        return data, None
+    with tempfile.TemporaryDirectory() as t:
+        a, b = pathlib.Path(t, "a"), pathlib.Path(t, "b.mp3")
+        a.write_bytes(data)
+        pcm = array.array("h", subprocess.run(["ffmpeg", "-v", "error", "-i", a, "-af", "highpass=f=400", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout)
+        e = [sum(x * x for x in pcm[i:i + 8000]) for i in range(0, len(pcm), 8000)]
+        if len(e) <= sekund + 5:
+            return data, None
+        od = max(range(len(e) - sekund + 1), key=lambda i: sum(e[i:i + sekund]))
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(od), "-t", str(sekund), "-i", a, "-af", f"afade=t=in:d=0.3,afade=t=out:st={sekund - 1}:d=1", "-ac", "1", "-b:a", "96k", b], check=True)
+        print(f"   zkráceno z {len(e)} s, od {od}. vteřiny")
+        return b.read_bytes(), "mp3"
+
 # Pojistka u hub: fotka musí být ručně vybraná a v názvu mít přesné latinské jméno druhu.
 for h in json.loads((ROOT / "druhy.json").read_text(encoding="utf-8")):
     if h["sk"] == "houba" and h["lat"] not in VYBER.get(h["id"] + "-celek", ""):
@@ -98,6 +114,10 @@ for d in druhy:
             chybi.append(f'{d["n"]}: {kind}'); continue
         ext = urllib.parse.urlparse(got[0]).path.rsplit(".", 1)[-1].lower()
         ext = "ogg" if ext == "oga" else ext
+        if kind == "hlas":
+            data, novy = zkrat(data)
+            if novy:
+                ext = novy; got[1]["l"] += ", zkráceno"
         name = f'fotky/{d["id"]}-{kind}.{ext}'
         (OUT / name).write_bytes(data)
         d["f"][kind] = {"u": name, **got[1]}

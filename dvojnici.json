@@ -10,5 +10,12 @@
 {"a": "srnec", "b": "jelen", "t": "celek", "r": "Srnec je malý, má krátké parůžky a ocas skoro není vidět. Jelen je mnohem větší, má mohutné paroží a zřetelný ocas."},
 {"a": "kos", "b": "spacek", "t": "celek", "r": "Kos je jednolitě černý, má delší ocas a po zemi skáče. Špaček se leskne, je tečkovaný, má krátký ocas a po zemi chodí."},
 {"a": "konadra", "b": "modrinka", "t": "celek", "r": "Koňadra má černou hlavu a černý pruh přes břicho. Modřinka je menší a má modrou čepičku."},
-{"a": "bedla", "b": "zelena", "t": "celek", "r": "Bedla má šupinatý klobouk, posuvný prsten, hadovitě žíhaný třeň a dole jen hlízu. Muchomůrka zelená má prsten pevný a dole pochvu."}
+{"a": "bedla", "b": "zelena", "t": "celek", "r": "Bedla má šupinatý klobouk, posuvný prsten, hadovitě žíhaný třeň a dole jen hlízu. Muchomůrka zelená má prsten pevný a dole pochvu."},
+{"a": "konvalinka", "b": "medvedi", "t": "celek", "r": "Medvědí česnek má kulovité květenství z bílých hvězdiček a rozemnutý list voní po česneku. Konvalinka má zvonky na jedné straně stonku, list česnekem nevoní a je jedovatá."},
+{"a": "ruzovka", "b": "tygrovana", "t": "celek", "r": "Růžovka po poranění růžoví a prsten má rýhovaný. Tygrovaná zůstává bílá, prsten má hladký, dole má pochvu a je jedovatá. Rostou i vedle sebe, proto se musí ověřit každý kus."},
+{"a": "uzovka", "b": "zmije", "t": "celek", "r": "Užovka má za hlavou dva světlé půlměsíce a kulatou zorničku. Zmije má klikatou čáru po hřbetě a svislou zorničku. Neznámého hada nechytej."},
+{"a": "dub", "b": "dubz", "t": "list", "r": "Dub letní má list skoro bez řapíku a žaludy na dlouhé stopce. Dub zimní má zřetelný řapík a žaludy sedí na větvičce."},
+{"a": "jasan", "b": "jerab", "t": "list", "r": "Jasan má listy naproti sobě a černé pupeny. Jeřáb má listy střídavě, menší lístky a na podzim červené jeřabiny."},
+{"a": "pampeliska", "b": "podbel", "t": "celek", "r": "Pampeliška má holý dutý stonek a při zemi zubaté listy. Podběl má stonek šupinatý a kvete brzy na jaře ještě bez listů."},
+{"a": "hrib", "b": "satan", "t": "celek", "r": "Hřib smrkový má hnědý klobouk, bílé až žlutozelené póry a bílou dužninu, která nemodrá. Satan má bělavý klobouk, červené póry a červený třeň a je jedovatý."}
 ]
