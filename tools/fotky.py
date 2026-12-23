@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Stáhne k druhům z druhy.json fotky a hlasy z Wikimedia Commons (jen volné licence)
 a zapíše fotky.js (data + autoři). Běží při sestavení APK na GitHubu."""
-import array, html, json, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import array, html, io, json, pathlib, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+from PIL import Image, ImageCms
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1])
@@ -74,7 +75,7 @@ def pick(id_, lat, kind):
                 "název" if not pin and BAD.search(t) else "")
         if proc:
             print("   -", proc, "|", t); continue
-        hit = url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": t, **({} if audio else {"r": round(i["thumbwidth"] / i["thumbheight"], 3)})}
+        hit = url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": t}
         (nouzove if not pin and kind != "celek" and SPATNE.search(t) else dobre).append(hit)
         if len(dobre) >= (1 if kind == "celek" else 8):
             break
@@ -82,21 +83,36 @@ def pick(id_, lat, kind):
         print("   +", h[1]["s"])
     return (dobre + nouzove or [None])[0]
 
-def zkrat(data, sekund=25):
-    """Z dlouhé nahrávky nech nejhlasitějších 25 vteřin, ať APK není zbytečně velké. Bez ffmpeg zůstane původní."""
-    if not shutil.which("ffmpeg"):
-        return data, None
+def fotka(data):
+    """WebP s delší stranou nejvýš 1280 px: okem stejné jako původní, ale o víc než polovinu menší. Vrací data a poměr stran."""
+    im = Image.open(io.BytesIO(data))
+    if im.info.get("icc_profile") and im.mode == "RGB":
+        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(im.info["icc_profile"])), ImageCms.createProfile("sRGB"))
+    im = im.convert("RGBA")
+    pod = Image.new("RGBA", im.size, "#eef1ea")  # vyříznuté listy dostanou světlý podklad
+    pod.alpha_composite(im)
+    im = pod.convert("RGB")
+    im.thumbnail((1280, 1280), Image.LANCZOS)
+    o = io.BytesIO()
+    im.save(o, "WEBP", quality=70, method=6)
+    return o.getvalue(), round(im.width / im.height, 3)
+
+def hlas(data, sekund=25):
+    """Úsporný Opus. Z dlouhé nahrávky zůstane nejhlasitějších 25 vteřin. Vrací data a jestli se zkracovalo."""
+    ff = ["ffmpeg", "-v", "error"]
     with tempfile.TemporaryDirectory() as t:
-        a, b = pathlib.Path(t, "a"), pathlib.Path(t, "b.mp3")
+        a, b = pathlib.Path(t, "a"), pathlib.Path(t, "b.ogg")
         a.write_bytes(data)
-        pcm = array.array("h", subprocess.run(["ffmpeg", "-v", "error", "-i", a, "-af", "highpass=f=400", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout)
+        pcm = array.array("h", subprocess.run(ff + ["-i", a, "-af", "highpass=f=400", "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout)
         e = [sum(x * x for x in pcm[i:i + 8000]) for i in range(0, len(pcm), 8000)]
-        if len(e) <= sekund + 5:
-            return data, None
-        od = max(range(len(e) - sekund + 1), key=lambda i: sum(e[i:i + sekund]))
-        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(od), "-t", str(sekund), "-i", a, "-af", f"afade=t=in:d=0.3,afade=t=out:st={sekund - 1}:d=1", "-ac", "1", "-b:a", "96k", b], check=True)
-        print(f"   zkráceno z {len(e)} s, od {od}. vteřiny")
-        return b.read_bytes(), "mp3"
+        rez = []
+        if len(e) > sekund + 5:
+            od = max(range(len(e) - sekund + 1), key=lambda i: sum(e[i:i + sekund]))
+            rez = ["-ss", str(od), "-t", str(sekund)]
+            print(f"   zkráceno z {len(e)} s, od {od}. vteřiny")
+        fade = ["-af", f"afade=t=in:d=0.3,afade=t=out:st={sekund - 1}:d=1"] if rez else []
+        subprocess.run(ff + rez + ["-i", a, "-vn", "-map_metadata", "-1", *fade, "-ac", "1", "-c:a", "libopus", "-b:a", "48k", b], check=True)
+        return b.read_bytes(), bool(rez)
 
 # Pojistka u hub: fotka musí být ručně vybraná a v názvu mít přesné latinské jméno druhu.
 for h in json.loads((ROOT / "druhy.json").read_text(encoding="utf-8")):
@@ -112,13 +128,13 @@ for d in druhy:
         data = got and get(got[0])
         if not data:
             chybi.append(f'{d["n"]}: {kind}'); continue
-        ext = urllib.parse.urlparse(got[0]).path.rsplit(".", 1)[-1].lower()
-        ext = "ogg" if ext == "oga" else ext
         if kind == "hlas":
-            data, novy = zkrat(data)
-            if novy:
-                ext = novy; got[1]["l"] += ", zkráceno"
-        name = f'fotky/{d["id"]}-{kind}.{ext}'
+            data, kratsi = hlas(data)
+            if kratsi:
+                got[1]["l"] += ", zkráceno"
+        else:
+            data, got[1]["r"] = fotka(data)
+        name = f'fotky/{d["id"]}-{kind}.{"ogg" if kind == "hlas" else "webp"}'
         (OUT / name).write_bytes(data)
         d["f"][kind] = {"u": name, **got[1]}
         print("==", d["id"], kind, "<-", got[1]["s"])
@@ -126,6 +142,7 @@ for d in druhy:
 dvoj = json.loads((ROOT / "dvojnici.json").read_text(encoding="utf-8"))
 (OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";", encoding="utf-8")
 print("Chybí:", chybi or "nic")
+print(f"Fotky a hlasy: {sum(f.stat().st_size for f in (OUT / 'fotky').iterdir()) / 1e6:.1f} MB")
 # Všechny soubory jsou vybrané ručně, takže chybějící znamená chybu a appka se nevydá.
 if chybi:
     sys.exit("Chybí fotka nebo hlas, APK nesestavuji.")

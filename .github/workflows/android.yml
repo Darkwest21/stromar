@@ -24,7 +24,7 @@ jobs:
           gradle-version: '8.11.1'
       - name: Pojistka u hub a test appky
         run: |
-          pip install --quiet --break-system-packages playwright
+          pip install --quiet --break-system-packages playwright pillow
           timeout 240 python3 -m playwright install --with-deps chromium || timeout 240 python3 -m playwright install chromium
           python3 test/test_app.py
       - name: Web do APK

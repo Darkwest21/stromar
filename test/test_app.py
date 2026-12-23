@@ -92,8 +92,9 @@ with sync_playwright() as p:
     for n in (5, 99):
         q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e)))
         q.route("https://**", lambda r: r.abort())  # test nesmí záviset na skutečném GitHubu
-        q.add_init_script("window.StromarApp={version:()=>9,nativeLog:()=>''}"); q.goto((t / "index.html").as_uri())
-        q.evaluate(f"S.updAuto=0;S.upd={{n:{n},url:'x',t:Date.now()}};draw()"); q.wait_for_timeout(100)
+        # stav nastavit před startem: kontrola na pozadí by jinak obrazovku překreslila uprostřed měření
+        q.add_init_script(f"window.StromarApp={{version:()=>9,nativeLog:()=>''}};localStorage.setItem('stromar',JSON.stringify({{updAuto:0,upd:{{n:{n},url:'x',t:Date.now()}}}}))")
+        q.goto((t / "index.html").as_uri()); q.wait_for_timeout(100)
         dole = "e=>{const b=e.getBoundingClientRect().bottom;return [...document.querySelectorAll('.card,.ver,h2')].every(x=>x.getBoundingClientRect().bottom<=b+1)}"
         assert q.locator("[data-a=upd]").count() == (n > 9)
         if n > 9: assert q.locator(".card:has([data-a=upd])").evaluate(dole)
