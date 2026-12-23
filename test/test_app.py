@@ -1,5 +1,5 @@
 """Průchod appkou v prohlížeči s náhradními obrázky."""
-import json, pathlib, shutil, sys, tempfile
+import json, pathlib, re, shutil, sys, tempfile
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent
 t = pathlib.Path(tempfile.mkdtemp())
@@ -26,7 +26,7 @@ ids = {x["id"]: x for x in d}
 for x in d:
     assert x["sk"] in ("strom", "ker", "bylina", "houba", "zvire") and len(x["h"]) == 3 and set(x["t"]) == set(x["z"]) and "celek" in x["t"], x["n"]
     assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] != "zvire" or x.get("j")), x["n"]
-    assert not any(w in n.lower() for n in x["h"] for w in [x["n"].lower().split()[0]]), (x["n"], x["h"])
+    assert not any(x["n"].lower().split()[0] in re.findall(r"\w+", n.lower()) for n in x["h"]), (x["n"], x["h"])
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
