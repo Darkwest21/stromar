@@ -222,6 +222,18 @@ class MainActivity : Activity() {
         web.loadUrl(START_URL)
     }
 
+    /* odchod z appky zastaví zvuk, po návratu se dá pustit dál */
+    override fun onPause() {
+        web.evaluateJavascript("window.pocPause&&pocPause()", null)
+        web.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+    }
+
     private fun doBack() {
         web.evaluateJavascript("window.pocBack?pocBack():false") { r -> if (r != "true") moveTaskToBack(true) }
     }

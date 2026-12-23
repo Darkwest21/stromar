@@ -20,8 +20,10 @@ for x in houby:
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
-for x in d: x["f"] = {k: {"u": img, "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
+for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
+import wave
+with wave.open(str(t / "ticho.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\0\0" * 80000)
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 851}); err = []
     g.on("pageerror", lambda e: err.append(str(e)))
@@ -29,6 +31,11 @@ with sync_playwright() as p:
     for m in ["odkryj", "list", "kura", "hlas"]:
         g.click(f"[data-v={m}]")
         if m == "odkryj": g.click('[data-a=start][data-v=""]')
+        if m == "hlas":
+            hraje = lambda: g.evaluate("!AU.paused")
+            g.click(".play [data-a=snd]"); g.wait_for_function("AU.currentTime>.2"); assert hraje() and g.locator(".play button").inner_text() == "⏸"
+            g.evaluate("pocPause()"); g.wait_for_timeout(50); kde = g.evaluate("AU.currentTime"); assert not hraje() and kde > 0
+            g.click(".play [data-a=snd]"); g.wait_for_timeout(100); assert hraje() and g.evaluate("AU.currentTime") >= kde
         for i in range(8):
             if g.locator("h1", has_text="Výsledek").count(): break
             g.click("[data-a=hint]")
@@ -59,13 +66,19 @@ with sync_playwright() as p:
     g.click("[data-a=duo]")
     for i in range(8):
         if i == 0:
-            g.locator(".lupa").first.click(); assert g.locator("#zoom").is_visible() and not g.evaluate("W.pick"); g.evaluate("pocBack()")
+            g.locator(".lupa").first.click(); assert g.locator("#zoom").is_visible() and not g.evaluate("W.pick")
+            cap = lambda: g.locator("#zn span").inner_text()
+            assert cap() == "Obrázek 1 (1/2)"  # před odpovědí žádné jméno
+            g.click("[data-z='1']"); assert cap() == "Obrázek 2 (2/2)"
+            g.mouse.move(100, 400); g.mouse.down(); g.mouse.move(260, 405, steps=5); g.mouse.up(); assert cap() == "Obrázek 1 (1/2)"
+            g.evaluate("pocBack()"); assert not g.locator("#zoom").is_visible()
         assert g.evaluate("[...document.querySelectorAll('.duo img')].every((e,i)=>{const b=e.getBoundingClientRect();return Math.abs(b.width/b.height-by(W.o[i]).f[W.q[W.i].t].r)<.03&&b.right<=innerWidth&&b.bottom<=innerHeight})")
         ask = g.evaluate("W.ask"); g.locator(f"[data-a=duoPick]:{'not(' if i == 0 else 'is('}[data-v={ask}])").click()
         if i == 0: g.screenshot(path=str(t / "duo.png"))
         g.click("[data-a=duoNext]")
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
-    g.click("[data-go=enc]"); assert g.locator(".jed").count() == 8; g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
+    g.click("[data-go=enc]"); assert g.locator(".jed").count() == 8; g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
+    g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
     b.close()
 assert not err, err
 print("OK", t)
