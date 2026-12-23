@@ -74,7 +74,7 @@ def pick(id_, lat, kind):
                 "název" if not pin and BAD.search(t) else "")
         if proc:
             print("   -", proc, "|", t); continue
-        hit = url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": t}
+        hit = url, {"a": text(m.get("Artist", {}).get("value")) or "neuveden", "l": lic, "s": t, **({} if audio else {"r": round(i["thumbwidth"] / i["thumbheight"], 3)})}
         (nouzove if not pin and kind != "celek" and SPATNE.search(t) else dobre).append(hit)
         if len(dobre) >= (1 if kind == "celek" else 8):
             break

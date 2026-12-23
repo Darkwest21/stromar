@@ -20,7 +20,7 @@ for x in houby:
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
 ids = {x["id"]: x for x in d}
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
-for x in d: x["f"] = {k: {"u": img, "a": "test", "l": "CC0"} for k in x["t"]}
+for x in d: x["f"] = {k: {"u": img, "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 851}); err = []
@@ -58,6 +58,9 @@ with sync_playwright() as p:
         g.click("[data-a=home]")
     g.click("[data-a=duo]")
     for i in range(8):
+        if i == 0:
+            g.locator(".lupa").first.click(); assert g.locator("#zoom").is_visible() and not g.evaluate("W.pick"); g.evaluate("pocBack()")
+        assert g.evaluate("[...document.querySelectorAll('.duo img')].every((e,i)=>{const b=e.getBoundingClientRect();return Math.abs(b.width/b.height-by(W.o[i]).f[W.q[W.i].t].r)<.03&&b.right<=innerWidth&&b.bottom<=innerHeight})")
         ask = g.evaluate("W.ask"); g.locator(f"[data-a=duoPick]:{'not(' if i == 0 else 'is('}[data-v={ask}])").click()
         if i == 0: g.screenshot(path=str(t / "duo.png"))
         g.click("[data-a=duoNext]")
