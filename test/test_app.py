@@ -12,13 +12,21 @@ JED = {"Boletus edulis": "jedla", "Cantharellus cibarius": "jedla", "Macrolepiot
        "Tylopilus felleus": "nejedla", "Hygrophoropsis aurantiaca": "nejedla", "Amanita muscaria": "jedovata", "Amanita phalloides": "smrtelna",
        "Suillus luteus": "jedla", "Leccinum scabrum": "jedla", "Amanita rubescens": "jedla", "Lycoperdon perlatum": "jedla", "Amanita pantherina": "jedovata", "Rubroboletus satanas": "jedovata",
        "Imleria badia": "jedla", "Paxillus involutus": "jedovata", "Entoloma sinuatum": "jedovata", "Armillaria ostoyae": "jedla", "Gyromitra esculenta": "jedovata", "Morchella esculenta": "jedla",
-       "Phallus impudicus": "nejedla", "Sparassis crispa": "jedla", "Coprinus comatus": "jedla", "Fomes fomentarius": "nejedla", "Cortinarius orellanus": "smrtelna"}
+       "Phallus impudicus": "nejedla", "Sparassis crispa": "jedla", "Coprinus comatus": "jedla", "Fomes fomentarius": "nejedla", "Cortinarius orellanus": "smrtelna",
+       "Neoboletus luridiformis": "jedla", "Suillellus luridus": "jedla", "Boletus reticulatus": "jedla", "Leccinum versipelle": "jedla", "Lactarius deliciosus": "jedla", "Lactarius torminosus": "nejedla",
+       "Russula cyanoxantha": "jedla", "Russula emetica": "jedovata", "Lepista nuda": "jedla", "Calocybe gambosa": "jedla", "Hydnum repandum": "jedla", "Craterellus cornucopioides": "jedla",
+       "Pleurotus ostreatus": "jedla", "Suillus grevillei": "jedla", "Marasmius oreades": "jedla", "Hypholoma fasciculare": "jedovata", "Amanita virosa": "smrtelna", "Agaricus xanthodermus": "jedovata",
+       "Caloboletus calopus": "nejedla", "Galerina marginata": "smrtelna", "Scleroderma citrinum": "jedovata", "Amanita citrina": "jedovata", "Auricularia auricula-judae": "jedla", "Kuehneromyces mutabilis": "jedla", "Fomitopsis betulina": "nejedla"}
 CESKY = {"Amanita phalloides": "Muchomůrka zelená", "Amanita muscaria": "Muchomůrka červená", "Boletus edulis": "Hřib smrkový", "Tylopilus felleus": "Hřib žlučník (hořčák)",
          "Cantharellus cibarius": "Liška obecná", "Hygrophoropsis aurantiaca": "Lištička pomerančová", "Macrolepiota procera": "Bedla vysoká", "Agaricus campestris": "Pečárka polní (žampion)",
          "Suillus luteus": "Klouzek obecný", "Leccinum scabrum": "Kozák březový", "Amanita rubescens": "Muchomůrka růžovka", "Lycoperdon perlatum": "Pýchavka obecná",
          "Amanita pantherina": "Muchomůrka tygrovaná", "Rubroboletus satanas": "Hřib satan",
          "Imleria badia": "Hřib hnědý", "Paxillus involutus": "Čechratka podvinutá", "Entoloma sinuatum": "Závojenka olovová", "Armillaria ostoyae": "Václavka smrková", "Gyromitra esculenta": "Ucháč obecný", "Morchella esculenta": "Smrž obecný",
-         "Phallus impudicus": "Hadovka smrdutá", "Sparassis crispa": "Kotrč kadeřavý", "Coprinus comatus": "Hnojník obecný", "Fomes fomentarius": "Troudnatec kopytovitý", "Cortinarius orellanus": "Pavučinec plyšový"}
+         "Phallus impudicus": "Hadovka smrdutá", "Sparassis crispa": "Kotrč kadeřavý", "Coprinus comatus": "Hnojník obecný", "Fomes fomentarius": "Troudnatec kopytovitý", "Cortinarius orellanus": "Pavučinec plyšový",
+         "Neoboletus luridiformis": "Hřib kovář", "Suillellus luridus": "Hřib koloděj", "Boletus reticulatus": "Hřib dubový", "Leccinum versipelle": "Křemenáč březový", "Lactarius deliciosus": "Ryzec pravý", "Lactarius torminosus": "Ryzec kravský",
+         "Russula cyanoxantha": "Holubinka namodralá", "Russula emetica": "Holubinka vrhavka", "Lepista nuda": "Čirůvka fialová", "Calocybe gambosa": "Čirůvka májovka", "Hydnum repandum": "Lišák zprohýbaný", "Craterellus cornucopioides": "Stroček trubkovitý",
+         "Pleurotus ostreatus": "Hlíva ústřičná", "Suillus grevillei": "Klouzek sličný", "Marasmius oreades": "Špička obecná", "Hypholoma fasciculare": "Třepenitka svazčitá", "Amanita virosa": "Muchomůrka jízlivá", "Agaricus xanthodermus": "Pečárka zápašná",
+         "Caloboletus calopus": "Hřib kříšť", "Galerina marginata": "Čepičatka jehličnanová", "Scleroderma citrinum": "Pestřec obecný", "Amanita citrina": "Muchomůrka citronová", "Auricularia auricula-judae": "Boltcovitka ucho Jidášovo", "Kuehneromyces mutabilis": "Opeňka měnlivá", "Fomitopsis betulina": "Březovník obecný"}
 houby = [x for x in d if x["sk"] == "houba"]
 assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x in houby} == CESKY
 vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
@@ -33,6 +41,17 @@ NEOVER = {"resetlak", "orsej", "vratic", "dristal"}
 ros = [x for x in d if x["sk"] in ("strom", "ker", "bylina") and x["id"] not in ("medvedi", "brslice")]
 assert {x["id"] for x in ros if "jedovat" in x.get("v", "").lower() and not x.get("zd")} == NEOVER
 assert all(x.get("v") for x in d if x.get("zd") and x["sk"] != "houba")
+# Úřední seznamy opsané z vyhlášek: druh z jedovatých nesmí být v appce jedlý a „vyhláška“ u houby musí sedět na seznam.
+TRZNI = {"Macrolepiota procera", "Lepista nuda", "Calocybe gambosa", "Pleurotus ostreatus", "Boletus reticulatus", "Imleria badia", "Suillellus luridus", "Neoboletus luridiformis", "Boletus edulis", "Suillus luteus", "Suillus grevillei",
+         "Sparassis crispa", "Leccinum scabrum", "Leccinum versipelle", "Hydnum repandum", "Cantharellus cibarius", "Lactarius deliciosus", "Morchella esculenta", "Craterellus cornucopioides", "Marasmius oreades", "Armillaria ostoyae", "Russula cyanoxantha"}
+JEDOVATE = {"Paxillus involutus", "Russula emetica", "Caloboletus calopus", "Rubroboletus satanas", "Tylopilus felleus", "Amanita muscaria", "Amanita virosa", "Amanita pantherina", "Amanita phalloides", "Agaricus xanthodermus", "Hypholoma fasciculare",
+            "Gyromitra esculenta", "Entoloma sinuatum"}
+assert {x["lat"] for x in houby if any("397/2021" in s for s in x["zd"])} == TRZNI and {x["lat"] for x in houby if any("475/2002" in s for s in x["zd"])} == JEDOVATE
+assert all(x["pod"] in ("hrib", "lupen", "liska", "drevo", "jina") for x in houby) and len(houby) == 50
+# Texty: žádná dlouhá pomlčka a popis neopakuje větu z „jak poznat“
+for x in d:
+    assert not re.search("[–—]", " ".join([x["p"], x.get("v", ""), x.get("j", ""), *x["z"].values(), *x["h"]])), x["n"]
+    assert x["p"] not in x["z"].values(), x["n"]
 ids = {x["id"]: x for x in d}
 # Každý druh: známá skupina, tři nápovědy, znak ke každé fotce i hlasu a ručně vybraný soubor. Zvířata mají vysvětlené jméno.
 SK = ["strom", "ker", "bylina", "houba", "zvire", "ptak", "hmyz"]
@@ -83,7 +102,7 @@ with sync_playwright() as p:
             if i == 4:
                 n = g.evaluate("S.body"); o = g.evaluate("G.opt.find(o=>o!==G.q[G.i]).id"); g.click(f"[data-a=ans][data-v={o}]")
                 assert g.locator("#cmp .w").count() == 1 and g.evaluate("S.body") == n
-            g.click("[data-a=next]")
+            g.click(".dal")
         g.click("[data-a=home]")
     g.click("[data-a=duo]")
     for i in range(8):
@@ -97,10 +116,36 @@ with sync_playwright() as p:
         assert g.evaluate("[...document.querySelectorAll('.duo img')].every((e,i)=>{const b=e.getBoundingClientRect();return Math.abs(b.width/b.height-by(W.o[i]).f[W.q[W.i].t].r)<.03&&b.right<=innerWidth&&b.bottom<=innerHeight})")
         ask = g.evaluate("W.ask"); g.locator(f"[data-a=duoPick]:{'not(' if i == 0 else 'is('}[data-v={ask}])").click()
         if i == 0: g.screenshot(path=str(t / "duo.png"))
-        g.click("[data-a=duoNext]")
+        g.click(".dal")
     assert g.locator("h1", has_text="7 z 8").count(); g.click("[data-a=home]")
     g.click("[data-go=enc]"); g.click("[data-a=kam][data-v=bylina]"); g.wait_for_function("Math.abs(document.querySelector('#sk-bylina').getBoundingClientRect().top)<60"); assert g.locator(".jed").count() == len(JED); g.click("[data-v=smrk]"); g.locator(".gal").nth(1).click(); assert g.locator("#zn span").inner_text().endswith("(2/3)")
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
+    # Projít vše, těžší režim, odkrýt vše, Další nahoře
+    o = b.new_page(viewport={"width": 393, "height": 851}); o.on("pageerror", lambda e: err.append(str(e))); o.goto((t / "index.html").as_uri())
+    o.click("[data-a=vse][data-v='1']"); o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length===50&&new Set(G.q).size===50")
+    o.screenshot(path=str(t / "hra14.png")); assert o.locator(".dal").count() == 0
+    o.click("[data-a=vsechna]"); assert o.locator(".pic .tiles button:not(.off)").count() == 0 and o.locator("[data-a=vsechna]").count() == 0 and o.evaluate("worth()") <= 6
+    def dobre():
+        o.click(f"[data-a=ans][data-v={o.evaluate('G.q[G.i].id')}]")
+        o.evaluate("scrollTo(0,99999)"); assert o.locator(".dal").is_visible() and o.locator(".dal").bounding_box()["y"] < 60, "Další musí být nahoře i po odrolování"
+    dobre(); o.screenshot(path=str(t / "hotovo14.png")); videl = [o.evaluate("G.q[G.i].id")]
+    o.reload(); assert "1 z 50" in o.locator("[data-a=start][data-v=houba]").inner_text()  # zavření appky hned po odpovědi
+    o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length") == 49 and o.locator("h1").inner_text().startswith("2/50")
+    for i in range(49):
+        videl.append(o.evaluate("G.q[G.i].id")); dobre(); o.click(".dal")
+    assert len(set(videl)) == 50 and "Napoprvé správně 50 z 50" in o.locator("main").inner_text() and o.evaluate("Object.keys(S.roz).length") == 0
+    o.click("[data-a=again]"); assert o.evaluate("G.q.length") == 50; dobre(); o.click(".dal"); o.click("[data-a=znovu]"); assert o.evaluate("[G.q.length,G.od,G.i,G.score]") == [50, 0, 0, 0]
+    o.click("[data-a=back]"); o.click("[data-a=vse][data-v='']"); o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length") == 8; o.click("[data-a=back]")
+    for b0 in (0, 200, 600):  # nikdy víc než čtyři možnosti
+        o.evaluate(f"S.body={b0};S.tez=0;start('odkryj','')"); assert o.evaluate("G.opt.length") == (3 if b0 == 0 else 4)
+    o.evaluate("hist=[];scr='home';draw()"); o.click("[data-a=tez][data-v='1']"); o.screenshot(path=str(t / "domu14.png"), full_page=True)
+    for sk in SK + [""]:
+        o.evaluate(f"start('odkryj','{sk}')")
+        for i in range(8):
+            assert o.evaluate("G.opt.length===4&&G.n===5&&G.open.length===1&&new Set(G.opt.map(x=>x.n)).size===4&&G.opt.includes(G.q[G.i])") and o.locator("[data-a=hint]").count() == 0
+            assert o.evaluate("(d=>{const v=X.filter(x=>x.a===d.id||x.b===d.id).map(x=>x.a===d.id?x.b:x.a);return !v.length||G.opt.some(x=>v.includes(x.id))})(G.q[G.i])"), "těžší režim musí nabídnout dvojníka"
+            dobre(); o.click(".dal")
+    o.close()
     # Opakování chyb: spletený druh přijde zítra, pak po 3, 7 a 16 dnech a zmizí. Čas se posouvá jen v datech.
     o = b.new_page(viewport={"width": 393, "height": 851}); o.on("pageerror", lambda e: err.append(str(e))); o.goto((t / "index.html").as_uri())
     radek = o.locator("[data-a=opak]"); posun = "n=>{for(const x of Object.values(S.opak))x.d-=n*864e5;hist=[];scr='home';draw()}"
@@ -118,7 +163,7 @@ with sync_playwright() as p:
             o.evaluate(posun, [1, 3, 7, 16][i]); assert radek.is_enabled(); radek.click()
             assert o.evaluate("[G.q.length,G.q[0].id,G.k]") == [1, x, kk] and o.evaluate("G.opt.length>=3"), (m, i)
             if m == "odkryj" and i == 0: o.screenshot(path=str(t / "opak.png"))
-            assert dalsi in kolo(True), (m, i, dalsi); o.click("[data-a=next]"); assert o.locator("[data-a=again]").count() == 0; o.click("[data-a=home]")
+            assert dalsi in kolo(True), (m, i, dalsi); o.click(".dal"); assert o.locator("[data-a=again]").count() == 0; o.click("[data-a=home]")
         assert o.evaluate("ceka()") == [] and radek.is_disabled()
     # chyba při opakování vrátí druh na začátek, nápověda krok neposune, do běžné hry se zítřejší druh nepřimíchá přednostně jako dnešní
     o.evaluate("S.opak={buk:{d:den(0),s:2,k:'kura'}};save();opak()"); o.click("[data-a=hint]"); assert "za 7 dnů" in kolo(True) and o.evaluate("S.opak.buk.s") == 2
@@ -129,7 +174,7 @@ with sync_playwright() as p:
     assert o.evaluate("X.every(x=>x.t!=='celek'||by(x.a).sk!=='strom')")
     o.evaluate("S.opak={neni:{d:0,s:0,k:'kura'},kos:{d:0,s:0,k:'kura'}};hist=[];scr='home';draw()"); assert radek.is_disabled()  # zrušený druh nebo fotka nevadí
     o.evaluate("S.opak=Object.fromEntries(D.slice(0,12).map(d=>[d.id,{d:0,s:0,k:d.t[0]}]));hist=[];scr='home';draw()"); o.screenshot(path=str(t / "opak-domu.png")); radek.click()
-    for i in range(8): kolo(True); o.click("[data-a=next]")
+    for i in range(8): kolo(True); o.click(".dal")
     assert o.evaluate("dnes().length") == 4; o.click("[data-a=again]"); assert o.evaluate("G.q.length") == 4; o.evaluate("S.opak={};save()"); o.close()
     # Aktualizace patří úplně dolů: na úvodní obrazovce i v nastavení, s novou verzí i bez ní.
     for n in (5, 99):
