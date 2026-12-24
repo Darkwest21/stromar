@@ -68,6 +68,12 @@ for x in pod:
     x["f"] = {"celek": {"u": img, "a": "a", "l": "CC0", "s": "s", "r": 1.3}}
 for x in d:
     assert set(x.get("dv", [])) <= znam and x["id"] not in x.get("dv", []), x["id"]
+    # úrovně: každá jedlá houba nějakou má, amatér se s ničím jedovatým neplete a smrtelná záměna je vždy profík
+    zle = {y["id"]: y["jed"][0] for y in d + pod if y.get("jed")}
+    if x["sk"] == "houba":
+        assert (x.get("ur") in (1, 2, 3)) == (x["jed"][0] == "jedla"), x["id"]
+        if x.get("ur") == 1: assert not {zle[i] for i in x.get("dv", [])} & {"jedovata", "smrtelna"}, x["id"]
+        if x.get("ur") and "smrtelna" in [zle[i] for i in x.get("dv", [])]: assert x["ur"] == 3, x["id"]
     # kde varování mluví o záměně, musí být i fotka
     if x["sk"] == "houba" and re.search("splést|splete|[Pp]lete se|Nespleť|dvojník", x.get("v", "") + x.get("p", "")): assert x.get("dv"), x["id"]
 (t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8") + ";window.PODOB=" + json.dumps(pod), encoding="utf-8")
@@ -214,6 +220,14 @@ with sync_playwright() as p:
     assert q.locator(".dvj img").count() == 4 and "Bedla kaštanová" in q.locator(".dvj").inner_text() and "Smrtelně jedovatá" in q.locator(".dvj").inner_text()
     q.locator(".dvj").screenshot(path=str(t / "dvojnici.png")); q.locator(".dvj img").first.click()
     assert q.locator("#zn").is_visible() and "Bedla kaštanová" in q.locator("#zn").inner_text()
+    q.close()
+    # Amatér ukáže jen bezpečnější houby a jejich dvojníky, ostatní skupiny nechá být.
+    q = b.new_page(viewport={"width": 393, "height": 851}); q.on("pageerror", lambda e: err.append(str(e))); q.route(re.compile("^https://"), lambda r: r.abort())
+    q.goto((t / "index.html").as_uri()); vsech = q.evaluate("[pool('odkryj','houba').length,pool('odkryj','strom').length]")
+    q.click("[data-a=ur][data-v='1']"); ama = q.evaluate("pool('odkryj','houba').map(d=>d.id)")
+    assert "hrib" in ama and "horcak" in ama and "bedla" not in ama and "zelena" not in ama and len(ama) < vsech[0] and q.evaluate("pool('odkryj','strom').length") == vsech[1], ama
+    q.screenshot(path=str(t / "urovne.png"), full_page=True); q.click("[data-a=start][data-v=houba]")
+    assert q.evaluate("G.q.concat(G.opt).every(d=>pool('odkryj','houba').includes(d))")
     q.close()
     b.close()
 assert not err, err
