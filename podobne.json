@@ -1,0 +1,98 @@
+[
+ {
+  "id": "kastanova",
+  "n": "Bedla kaštanová",
+  "lat": "Lepiota castanea",
+  "jed": [
+   "smrtelna",
+   "Smrtelně jedovatá"
+  ],
+  "p": "Malá bedla s kloboukem jen pár centimetrů a rezavými šupinkami. Má stejný druh jedů jako muchomůrka zelená. Malé bedly vůbec nesbírej.",
+  "zd": [
+   "CNN Prima News",
+   "Wikipedia"
+  ]
+ },
+ {
+  "id": "zahradni",
+  "n": "Bedla zahradní",
+  "lat": "Chlorophyllum brunneum",
+  "jed": [
+   "jedovata",
+   "Mírně jedovatá"
+  ],
+  "p": "Dužnina na řezu oranžoví a pak červená. Třeň nemá hadovité žíhání jako bedla vysoká.",
+  "zd": [
+   "CNN Prima News",
+   "Deník.cz"
+  ]
+ },
+ {
+  "id": "mlzenka",
+  "n": "Strmělka mlženka",
+  "lat": "Clitocybe nebularis",
+  "jed": [
+   "nejedla",
+   "Nedoporučuje se, někomu dělá zle"
+  ],
+  "p": "Šedavý klobouk, lupeny husté a světlé, na třeni nemá prsten. Roste na podzim v listí a jehličí.",
+  "zd": [
+   "materiál VETUNI Brno"
+  ]
+ },
+ {
+  "id": "vlaknice",
+  "n": "Vláknice začervenalá",
+  "lat": "Inosperma erubescens",
+  "jed": [
+   "jedovata",
+   "Prudce jedovatá, může zabít"
+  ],
+  "p": "Zprvu bělavá, časem a po otlačení červená. Klobouk je paprsčitě vláknitý a na okraji puká. Májovka nečervená.",
+  "zd": [
+   "Wikipedia",
+   "Wild Food UK"
+  ]
+ },
+ {
+  "id": "potocni",
+  "n": "Strmělka potoční",
+  "lat": "Clitocybe rivulosa",
+  "jed": [
+   "jedovata",
+   "Prudce jedovatá"
+  ],
+  "p": "Malá bělavá houba v trávě bez prstenu, lupeny trochu sbíhají na třeň. Obsahuje muskarin.",
+  "zd": [
+   "Wikipedia",
+   "First Nature"
+  ]
+ },
+ {
+  "id": "usata",
+  "n": "Hlíva ušatá",
+  "lat": "Pleurocybella porrigens",
+  "jed": [
+   "jedovata",
+   "Jedovatá"
+  ],
+  "p": "Tenká bílá, roste na mrtvém jehličnatém dřevě. Po otravách v Japonsku se nejí.",
+  "zd": [
+   "Wikipedia",
+   "Beaty Biodiversity Museum"
+  ]
+ },
+ {
+  "id": "kozli",
+  "n": "Pavučinec kozlí",
+  "lat": "Cortinarius traganus",
+  "jed": [
+   "nejedla",
+   "Nejedlý"
+  ],
+  "p": "Fialový jako čirůvka, ale lupeny má rezavě hnědé a na třeni zbytky pavučinky.",
+  "zd": [
+   "Wikipedia"
+  ]
+ }
+]

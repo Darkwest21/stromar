@@ -61,7 +61,16 @@ for x in d:
     assert not any(x["n"].lower().split()[0] in re.findall(r"\w+", n.lower()) for n in x["h"]), (x["n"], x["h"])
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] != "hlas" and x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
-(t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8"), encoding="utf-8")
+pod = json.loads((R / "podobne.json").read_text(encoding="utf-8"))
+znam = {x["id"] for x in d} | {x["id"] for x in pod}
+for x in pod:
+    assert x["id"] not in ids and x["jed"][0] in ("nejedla", "jedovata", "smrtelna") and x["zd"] and vyb.get(x["id"] + "-celek"), x["id"]
+    x["f"] = {"celek": {"u": img, "a": "a", "l": "CC0", "s": "s", "r": 1.3}}
+for x in d:
+    assert set(x.get("dv", [])) <= znam and x["id"] not in x.get("dv", []), x["id"]
+    # kde varování mluví o záměně, musí být i fotka
+    if x["sk"] == "houba" and re.search("splést|splete|[Pp]lete se|Nespleť|dvojník", x.get("v", "") + x.get("p", "")): assert x.get("dv"), x["id"]
+(t / "fotky.js").write_text("window.DRUHY=" + json.dumps(d) + ";window.DVOJ=" + (R / "dvojnici.json").read_text(encoding="utf-8") + ";window.PODOB=" + json.dumps(pod), encoding="utf-8")
 import wave
 with wave.open(str(t / "ticho.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\0\0" * 80000)
 with sync_playwright() as p:
@@ -199,6 +208,13 @@ with sync_playwright() as p:
             q.screenshot(path=str(t / "aktualizace.png"))
         q.click("[data-a=upd]"); q.wait_for_function("C.length"); assert q.evaluate("C") == [23] and len(dotazy) == 1 and q.locator("[data-a=chk]").is_disabled()
         q.close()
+    # Dvojníci s fotkou: v detailu i po odpovědi, klepnutím se zvětší a jde mezi nimi přepínat.
+    q = b.new_page(viewport={"width": 393, "height": 851}); q.on("pageerror", lambda e: err.append(str(e))); q.route(re.compile("^https://"), lambda r: r.abort())
+    q.goto((t / "index.html").as_uri()); q.evaluate("det='bedla';go('det')")
+    assert q.locator(".dvj img").count() == 4 and "Bedla kaštanová" in q.locator(".dvj").inner_text() and "Smrtelně jedovatá" in q.locator(".dvj").inner_text()
+    q.locator(".dvj").screenshot(path=str(t / "dvojnici.png")); q.locator(".dvj img").first.click()
+    assert q.locator("#zn").is_visible() and "Bedla kaštanová" in q.locator("#zn").inner_text()
+    q.close()
     b.close()
 assert not err, err
 print("OK", t)

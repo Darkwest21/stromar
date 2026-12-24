@@ -139,8 +139,19 @@ for d in druhy:
         d["f"][kind] = {"u": name, **got[1]}
         print("==", d["id"], kind, "<-", got[1]["s"])
         time.sleep(1)
+# Dvojníci, kteří se nehádají: jen jedna fotka k porovnání. I tady musí být vybraná ručně.
+podob = json.loads((ROOT / "podobne.json").read_text(encoding="utf-8"))
+for d in podob:
+    got = pick(d["id"], d["lat"], "celek") if VYBER.get(d["id"] + "-celek") else None
+    data = got and get(got[0])
+    if not data:
+        chybi.append(f'{d["n"]}: dvojník'); continue
+    data, got[1]["r"] = fotka(data)
+    (OUT / f'fotky/{d["id"]}.avif').write_bytes(data)
+    d["f"] = {"celek": {"u": f'fotky/{d["id"]}.avif', **got[1]}}
+    time.sleep(1)
 dvoj = json.loads((ROOT / "dvojnici.json").read_text(encoding="utf-8"))
-(OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";", encoding="utf-8")
+(OUT / "fotky.js").write_text("window.DRUHY=" + json.dumps(druhy, ensure_ascii=False) + ";window.DVOJ=" + json.dumps(dvoj, ensure_ascii=False) + ";window.PODOB=" + json.dumps(podob, ensure_ascii=False) + ";", encoding="utf-8")
 print("Chybí:", chybi or "nic")
 print(f"Fotky a hlasy: {sum(f.stat().st_size for f in (OUT / 'fotky').iterdir()) / 1e6:.1f} MB")
 # Všechny soubory jsou vybrané ručně, takže chybějící znamená chybu a appka se nevydá.
