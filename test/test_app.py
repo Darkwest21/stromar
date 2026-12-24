@@ -179,7 +179,7 @@ with sync_playwright() as p:
     # Aktualizace patří úplně dolů: na úvodní obrazovce i v nastavení, s novou verzí i bez ní.
     for n in (5, 99):
         q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e)))
-        q.route("https://**", lambda r: r.abort())  # test nesmí záviset na skutečném GitHubu
+        q.route(re.compile("^https://"), lambda r: r.abort())  # test nesmí záviset na skutečném GitHubu
         # stav nastavit před startem: kontrola na pozadí by jinak obrazovku překreslila uprostřed měření
         q.add_init_script(f"window.StromarApp={{version:()=>9,nativeLog:()=>''}};localStorage.setItem('stromar',JSON.stringify({{updAuto:0,upd:{{n:{n},url:'x',t:Date.now()}}}}))")
         q.goto((t / "index.html").as_uri()); q.wait_for_timeout(100)
@@ -188,6 +188,17 @@ with sync_playwright() as p:
         if n > 9: assert q.locator(".card:has([data-a=upd])").evaluate(dole)
         q.screenshot(path=str(t / f"dole-{n}.png")); q.click("[data-go=set]"); assert q.locator(".card:has([data-a=upd]),.card:has([data-a=chk])").evaluate(dole)
         q.screenshot(path=str(t / f"dole-set-{n}.png")); q.close()
+    # Uložená nabídka 21 je stará a mezitím vyšla 23: ruční kontrola jde i s nabídkou a Aktualizovat stáhne rovnou 23.
+    for rucne in (True, False):
+        q = b.new_page(viewport={"width": 393, "height": 780}); q.on("pageerror", lambda e: err.append(str(e))); dotazy = []
+        q.route(re.compile("^https://"), lambda r: (dotazy.append(r.request.url), r.fulfill(json={"tag_name": "apk-23", "assets": [{"name": "stromar.apk", "browser_download_url": "https://x/apk-23/stromar.apk"}]}, headers={"Access-Control-Allow-Origin": "*"})))
+        q.add_init_script("window.C=[];window.StromarApp={version:()=>19,nativeLog:()=>'',webUpdate:n=>C.push(n),installUpdate:u=>C.push(u)};localStorage.setItem('stromar',JSON.stringify({updAuto:0,upd:{n:21,url:'x',t:Date.now()-3600000}}))")
+        q.goto((t / "index.html").as_uri()); q.click("[data-go=set]"); assert "nová verze 21" in q.locator("main").inner_text()
+        if rucne:
+            q.click("[data-a=chk]"); q.wait_for_selector("text=nová verze 23"); assert "Novější verze než 23 není" in q.locator("main").inner_text() and q.locator("[data-a=chk]").is_enabled()
+            q.screenshot(path=str(t / "aktualizace.png"))
+        q.click("[data-a=upd]"); q.wait_for_function("C.length"); assert q.evaluate("C") == [23] and len(dotazy) == 1 and q.locator("[data-a=chk]").is_disabled()
+        q.close()
     b.close()
 assert not err, err
 print("OK", t)
