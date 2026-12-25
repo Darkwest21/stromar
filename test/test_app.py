@@ -90,7 +90,7 @@ with sync_playwright() as p:
     assert g.evaluate("D.filter(x=>x.sk==='zvire').every(d=>{start('odkryj','zvire');G.q[G.i]=d;next();return G.opt.every(o=>o.pod===d.pod)})")
     g.evaluate("scr='home';draw()")
     for sk in SK:  # každá skupina se spustí přímo z úvodu a ptá se jen na své druhy
-        g.click(f"[data-a=start][data-v={sk}]"); assert g.evaluate("G.q.length===8&&G.q.every(x=>x.sk===G.sk)"), sk; g.click("[data-a=back]")
+        g.click("[data-go=houby]" if sk == "houba" else f"[data-a=start][data-v={sk}]"); sk == "houba" and g.click("[data-a=hrib][data-v='0']"); assert g.evaluate("G.q.length===8&&G.q.every(x=>x.sk===G.sk)"), sk; g.click("[data-a=back]"); sk == "houba" and g.click("[data-a=back]")
     for m in ["odkryj", "list", "kura", "hlas"]:
         g.click('[data-a=start][data-v=""]' if m == "odkryj" else f"[data-v={m}]")
         if m == "hlas":
@@ -143,20 +143,20 @@ with sync_playwright() as p:
     g.click("[data-z='1']"); assert g.locator("#zn span").inner_text().endswith("(3/3)"); g.evaluate("pocBack()"); g.evaluate("pocBack()"); g.click("[data-v=zelena]"); assert g.locator(".warn").count() >= 1
     # Projít vše, těžší režim, odkrýt vše, Další nahoře
     o = b.new_page(viewport={"width": 393, "height": 851}); o.on("pageerror", lambda e: err.append(str(e))); o.goto((t / "index.html").as_uri())
-    o.click("[data-a=vse][data-v='1']"); o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length===50&&new Set(G.q).size===50")
+    o.click("[data-a=vse][data-v='1']"); o.click("[data-go=houby]"); o.click("[data-a=hrib][data-v='0']"); assert o.evaluate("G.q.length===50&&new Set(G.q).size===50")
     o.screenshot(path=str(t / "hra14.png")); assert o.locator(".dal").count() == 0
     o.click("[data-a=vsechna]"); assert o.locator(".pic .tiles button:not(.off)").count() == 0 and o.locator("[data-a=vsechna]").count() == 0 and o.evaluate("worth()") <= 6
     def dobre():
         o.click(f"[data-a=ans][data-v={o.evaluate('G.q[G.i].id')}]")
         o.evaluate("scrollTo(0,99999)"); assert o.locator(".dal").is_visible() and o.locator(".dal").bounding_box()["y"] < 60, "Další musí být nahoře i po odrolování"
     dobre(); o.screenshot(path=str(t / "hotovo14.png")); videl = [o.evaluate("G.q[G.i].id")]
-    o.reload(); assert "1 z 50" in o.locator("[data-a=start][data-v=houba]").inner_text()  # zavření appky hned po odpovědi
-    o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length") == 49 and o.locator("h1").inner_text().startswith("2/50")
+    o.reload(); assert "1 z 50" in o.locator("[data-go=houby]").inner_text()  # zavření appky hned po odpovědi
+    o.click("[data-go=houby]"); o.click("[data-a=hrib][data-v='0']"); assert o.evaluate("G.q.length") == 49 and o.locator("h1").inner_text().startswith("2/50")
     for i in range(49):
         videl.append(o.evaluate("G.q[G.i].id")); dobre(); o.click(".dal")
     assert len(set(videl)) == 50 and "Napoprvé správně 50 z 50" in o.locator("main").inner_text() and o.evaluate("Object.keys(S.roz).length") == 0
     o.click("[data-a=again]"); assert o.evaluate("G.q.length") == 50; dobre(); o.click(".dal"); o.click("[data-a=znovu]"); assert o.evaluate("[G.q.length,G.od,G.i,G.score]") == [50, 0, 0, 0]
-    o.click("[data-a=back]"); o.click("[data-a=vse][data-v='']"); o.click("[data-a=start][data-v=houba]"); assert o.evaluate("G.q.length") == 8; o.click("[data-a=back]")
+    o.click("[data-a=back]"); o.click("[data-a=back]"); o.click("[data-a=vse][data-v='']"); o.click("[data-go=houby]"); o.click("[data-a=hrib][data-v='0']"); assert o.evaluate("G.q.length") == 8; o.click("[data-a=back]")
     for b0 in (0, 200, 600):  # nikdy víc než čtyři možnosti
         o.evaluate(f"S.body={b0};S.tez=0;start('odkryj','')"); assert o.evaluate("G.opt.length") == (3 if b0 == 0 else 4)
     o.evaluate("hist=[];scr='home';draw()"); o.click("[data-a=tez][data-v='1']"); o.screenshot(path=str(t / "domu14.png"), full_page=True)
@@ -230,10 +230,10 @@ with sync_playwright() as p:
     # Amatér ukáže jen bezpečnější houby a jejich dvojníky, ostatní skupiny nechá být.
     q = b.new_page(viewport={"width": 393, "height": 851}); q.on("pageerror", lambda e: err.append(str(e))); q.route(re.compile("^https://"), lambda r: r.abort())
     q.goto((t / "index.html").as_uri()); vsech = q.evaluate("[pool('odkryj','houba').length,pool('odkryj','strom').length]")
-    q.click("[data-a=ur][data-v='1']"); ama = q.evaluate("pool('odkryj','houba').map(d=>d.id)")
+    q.click("[data-go=houby]"); q.screenshot(path=str(t / "urovne.png"), full_page=True); q.click("[data-a=hrib][data-v='1']"); ama = q.evaluate("pool('odkryj','houba').map(d=>d.id)")
     assert "hrib" in ama and "horcak" in ama and "bedla" not in ama and "zelena" not in ama and len(ama) < vsech[0] and q.evaluate("pool('odkryj','strom').length") == vsech[1], ama
-    q.screenshot(path=str(t / "urovne.png"), full_page=True); q.click("[data-a=start][data-v=houba]")
     assert q.evaluate("G.q.concat(G.opt).every(d=>pool('odkryj','houba').includes(d))")
+    q.click("[data-a=back]"); q.click("[data-a=back]"); assert q.evaluate("S.ur") == 0 and q.evaluate("pool('odkryj','houba').length") == vsech[0]  # na úvodu se úroveň hub ruší
     q.close()
     b.close()
 assert not err, err
