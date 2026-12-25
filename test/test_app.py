@@ -43,6 +43,7 @@ NEOVER = {"resetlak", "orsej", "vratic", "dristal"}
 ros = [x for x in d if x["sk"] in ("strom", "ker", "bylina") and x["id"] not in ("medvedi", "brslice")]
 assert {x["id"] for x in ros if "jedovat" in x.get("v", "").lower() and not x.get("zd")} == NEOVER
 assert all(x.get("v") for x in d if x.get("zd") and x["sk"] != "houba")
+assert all(x.get("uz") and not set("–—") & set(x["uz"]) for x in d if x["sk"] in ("strom", "ker", "bylina")), "chybí Užití"
 # Úřední seznamy opsané z vyhlášek: druh z jedovatých nesmí být v appce jedlý a „vyhláška“ u houby musí sedět na seznam.
 TRZNI = {"Macrolepiota procera", "Lepista nuda", "Calocybe gambosa", "Pleurotus ostreatus", "Boletus reticulatus", "Imleria badia", "Suillellus luridus", "Neoboletus luridiformis", "Boletus edulis", "Suillus luteus", "Suillus grevillei",
          "Sparassis crispa", "Leccinum scabrum", "Leccinum versipelle", "Hydnum repandum", "Cantharellus cibarius", "Lactarius deliciosus", "Morchella esculenta", "Craterellus cornucopioides", "Marasmius oreades", "Armillaria ostoyae", "Russula cyanoxantha"}
