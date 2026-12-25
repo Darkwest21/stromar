@@ -60,7 +60,7 @@ def pick(id_, lat, kind):
     audio = kind == "hlas"
     pin = VYBER.get(f"{id_}-{kind}")
     dobre, nouzove, videno = [], [], set()
-    for pg in query(1280 if kind in ("list", "kura", "spodek") else 800, titles=pin) if pin else candidates(lat, kind):
+    for pg in query(1280 if kind in ("list", "kura", "spodek", "plod") else 800, titles=pin) if pin else candidates(lat, kind):
         t = pg["title"]
         if t in videno:
             continue

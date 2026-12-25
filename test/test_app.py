@@ -115,7 +115,7 @@ with sync_playwright() as p:
             if i == 1:
                 assert g.locator(".cmp .r").count() == 1 and g.locator(".cmp .w").count() == 1
                 g.screenshot(path=str(t / f"done-{m}.png"), full_page=True)
-                g.locator(".cmp .r img").click(); assert g.locator("#zoom").is_visible()
+                g.locator(".cmp .r img").first.click(); assert g.locator("#zoom").is_visible()
                 for _ in range(2): g.mouse.click(200, 400)
                 assert g.evaluate("Zm.s") == 3
                 assert g.evaluate("pocBack()") and not g.locator("#zoom").is_visible()
