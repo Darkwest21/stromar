@@ -60,7 +60,7 @@ def pick(id_, lat, kind):
     audio = kind == "hlas"
     pin = VYBER.get(f"{id_}-{kind}")
     dobre, nouzove, videno = [], [], set()
-    for pg in query(1280 if kind in ("list", "kura") else 800, titles=pin) if pin else candidates(lat, kind):
+    for pg in query(1280 if kind in ("list", "kura", "spodek") else 800, titles=pin) if pin else candidates(lat, kind):
         t = pg["title"]
         if t in videno:
             continue
@@ -71,7 +71,7 @@ def pick(id_, lat, kind):
         url = i.get("url") if audio else i.get("thumburl")
         proc = ("licence " + lic if not FREE.match(lic) else "bez url" if not url else
                 "typ " + i.get("mime", "") if audio != bool(re.search("audio|ogg", i.get("mime", ""))) else
-                f"velikost {i.get('size')}" if audio and i.get("size", 0) > 6_000_000 else
+                f"velikost {i.get('size')}" if audio and i.get("size", 0) > (30_000_000 if pin else 6_000_000) else
                 "název" if not pin and BAD.search(t) else "")
         if proc:
             print("   -", proc, "|", t); continue
@@ -116,7 +116,7 @@ def hlas(data, sekund=25):
 
 # Pojistka u hub: fotka musí být ručně vybraná a v názvu mít přesné latinské jméno druhu.
 for h in json.loads((ROOT / "druhy.json").read_text(encoding="utf-8")):
-    if h["sk"] == "houba" and h["lat"] not in VYBER.get(h["id"] + "-celek", ""):
+    if h["sk"] == "houba" and any(h["lat"] not in VYBER.get(f'{h["id"]}-{k}', "").replace("-", " ") for k in h["t"]):
         sys.exit(f'Houba {h["n"]}: fotka není ručně ověřená.')
 
 druhy = json.loads((ROOT / "druhy.json").read_text(encoding="utf-8"))

@@ -57,7 +57,7 @@ ids = {x["id"]: x for x in d}
 SK = ["strom", "ker", "bylina", "houba", "zvire", "ptak", "hmyz"]
 for x in d:
     assert x["sk"] in SK and len(x["h"]) == 3 and set(x["t"]) == set(x["z"]) and "celek" in x["t"], x["n"]
-    assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] not in ("zvire", "ptak", "hmyz") or x.get("j")) and (x["sk"] == "ptak") == ("hlas" in x["t"]), x["n"]
+    assert all(f"{x['id']}-{k}" in vyb for k in x["t"]) and (x["sk"] not in ("zvire", "ptak", "hmyz") or x.get("j")) and (x["sk"] != "ptak" or "hlas" in x["t"]), x["n"]
     assert not any(x["n"].lower().split()[0] in re.findall(r"\w+", n.lower()) for n in x["h"]), (x["n"], x["h"])
 for x in json.loads((R / "dvojnici.json").read_text(encoding="utf-8")): assert x["t"] != "hlas" and x["t"] in ids[x["a"]]["t"] and x["t"] in ids[x["b"]]["t"], x
 for x in d: x["f"] = {k: {"u": img + f"#{x['id']}-{k}" if k != "hlas" else "ticho.wav", "r": 1.5 if x["sk"] != "houba" else .7, "a": "test", "l": "CC0"} for k in x["t"]}
@@ -83,6 +83,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 851}); err = []
     g.on("pageerror", lambda e: err.append(str(e)))
     g.goto((t / "index.html").as_uri()); g.screenshot(path=str(t / "home.png"))
+    # u zvířat jsou špatné možnosti stejného typu (šelma k šelmě, ryba k rybě)
+    assert g.evaluate("D.filter(x=>x.sk==='zvire').every(d=>{start('odkryj','zvire');G.q[G.i]=d;next();return G.opt.every(o=>o.pod===d.pod)})")
+    g.evaluate("scr='home';draw()")
     for sk in SK:  # každá skupina se spustí přímo z úvodu a ptá se jen na své druhy
         g.click(f"[data-a=start][data-v={sk}]"); assert g.evaluate("G.q.length===8&&G.q.every(x=>x.sk===G.sk)"), sk; g.click("[data-a=back]")
     for m in ["odkryj", "list", "kura", "hlas"]:
