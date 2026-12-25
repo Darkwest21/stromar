@@ -116,7 +116,7 @@ def hlas(data, sekund=25):
 
 # Pojistka u hub: fotka musí být ručně vybraná a v názvu mít přesné latinské jméno druhu.
 for h in json.loads((ROOT / "druhy.json").read_text(encoding="utf-8")):
-    if h["sk"] == "houba" and any(h["lat"] not in VYBER.get(f'{h["id"]}-{k}', "").replace("-", " ") for k in h["t"]):
+    if h["sk"] == "houba" and any(h["lat"].replace("-", " ") not in VYBER.get(f'{h["id"]}-{k}', "").replace("-", " ") for k in h["t"]):
         sys.exit(f'Houba {h["n"]}: fotka není ručně ověřená.')
 
 druhy = json.loads((ROOT / "druhy.json").read_text(encoding="utf-8"))
