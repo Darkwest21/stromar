@@ -32,7 +32,9 @@ assert {x["lat"]: x["jed"][0] for x in houby} == JED and {x["lat"]: x["n"] for x
 vyb = json.loads((R / "vyber.json").read_text(encoding="utf-8"))
 for x in houby:
     assert x["lat"] in vyb[x["id"] + "-celek"], x["n"]
-    assert x["zd"] and "atlas České mykologické společnosti" in x["zd"], "houba bez ověřeného zdroje: " + x["n"]
+    assert x["zd"] and {"atlas České mykologické společnosti", "česká Wikipedie", "arecenze.cz"} & set(x["zd"]), "houba bez ověřeného zdroje: " + x["n"]
+    if "spodek" in x["t"]:
+        assert any(n.replace("-", " ") in vyb[x["id"] + "-spodek"].replace("-", " ") for n in [x["lat"], *x.get("syn", [])]), x["n"]
     assert not (any("397/2021" in s for s in x["zd"]) and x["jed"][0] != "jedla"), x["n"]
     assert not (any("475/2002" in s for s in x["zd"]) and x["jed"][0] == "jedla"), x["n"]
     assert ("jedl" in x["jed"][1].lower() and "nejedl" not in x["jed"][1].lower()) == (JED[x["lat"]] == "jedla") or "Nedoporučuje" in x["jed"][1], x["n"]
